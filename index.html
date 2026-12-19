@@ -12,9 +12,9 @@ header{background:#087b45;color:white;padding:20px}
 header h2{margin:0}
 .container{max-width:1100px;margin:auto;padding:18px}
 .card{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0000000c}
-input,button,select{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ddd;font-size:15px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ddd;font-size:15px}
 button{background:#078348;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#e7f3eb;color:#087b45}
+button:disabled{opacity:.5}
 button.danger{background:#b83232}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:#e9f5ed;padding:15px;border-radius:12px;text-align:center}
@@ -25,8 +25,11 @@ table{width:100%;border-collapse:collapse}
 td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
 .hidden{display:none}
 .muted{color:#777}
-#message{padding:10px;border-radius:8px;margin:8px 0}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+#loginMessage,#productMessage{padding:10px}
+@media(max-width:600px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.container{padding:8px}
+}
 </style>
 </head>
 
@@ -84,7 +87,9 @@ td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
 <h3>قائمة المنتجات</h3>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>الحالة</th></tr></thead>
+<thead>
+<tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>الحالة</th></tr>
+</thead>
 <tbody id="productsList"></tbody>
 </table>
 </div>
@@ -119,35 +124,38 @@ td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
 
 <script>
 const firebaseConfig = {
-apiKey: "AIzaSyA0unzu0q_DXKIdeek-Wy-Au_hFDRbzbwg",
-authDomain: "sharkia-shopping.firebaseapp.com",
-projectId: "sharkia-shopping",
-storageBucket: "sharkia-shopping.firebasestorage.app",
-messagingSenderId: "541725943499",
-appId: "1:541725943499:web:d4e8c81179a96a84791d4e",
-measurementId: "G-5M6VJWM9P2"
+  apiKey: "AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",
+  authDomain: "sharkia-shopping.firebaseapp.com",
+  projectId: "sharkia-shopping",
+  storageBucket: "sharkia-shopping.firebasestorage.app",
+  messagingSenderId: "541725943499",
+  appId: "1:541725943499:web:d4e8c81179a96a84791d4e",
+  measurementId: "G-5M6VJWM9P2"
 };
 
+// تهيئة Firebase
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const ADMIN_UID = "fVZlOt5vJkcvaUKw5jgsqlnKkdp2";
+// رقم حساب المدير الجديد
+const ADMIN_UID = "yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
 
 const $ = id => document.getElementById(id);
 
-function showMessage(id, message, color="#087b45"){
+function showMessage(id,message,color="#087b45"){
   $(id).textContent = message;
   $(id).style.color = color;
 }
 
+// تسجيل دخول المدير
 $("loginBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
 
   if(!email || !password){
-    showMessage("loginMessage","اكتب البريد وكلمة المرور","red");
+    showMessage("loginMessage","اكتب البريد الإلكتروني وكلمة المرور","red");
     return;
   }
 
@@ -162,8 +170,10 @@ $("loginBtn").onclick = async () => {
   }
 };
 
+// تسجيل الخروج
 $("logoutBtn").onclick = () => auth.signOut();
 
+// متابعة حالة تسجيل الدخول
 auth.onAuthStateChanged(async user => {
   if(!user){
     $("login").classList.remove("hidden");
@@ -179,15 +189,20 @@ auth.onAuthStateChanged(async user => {
 
   $("login").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  $("connectionStatus").textContent = "تم تسجيل الدخول. جاري تحميل البيانات...";
+
+  $("connectionStatus").textContent =
+    "تم تسجيل الدخول. جاري تحميل البيانات...";
+
   await loadDashboard();
 });
 
+// حساب عدد السجلات
 async function getCount(collection){
   const snap = await db.collection(collection).get();
   return snap.size;
 }
 
+// تحميل لوحة التحكم
 async function loadDashboard(){
   try{
     const [products,orders,stores,users] = await Promise.all([
@@ -207,19 +222,25 @@ async function loadDashboard(){
     await loadCollection("stores","storesList");
     await loadCollection("users","customersList");
 
-    $("connectionStatus").textContent = "متصل بقاعدة بيانات Firestore";
+    $("connectionStatus").textContent =
+      "متصل بقاعدة بيانات Firestore بنجاح";
+
   }catch(error){
-    $("connectionStatus").textContent = "خطأ في تحميل البيانات: "+error.message;
+    $("connectionStatus").textContent =
+      "خطأ في تحميل البيانات: "+error.message;
   }
 }
 
+// تحميل المنتجات
 async function loadProducts(){
   const snap = await db.collection("products").get();
   const list = $("productsList");
+
   list.innerHTML = "";
 
   if(snap.empty){
-    list.innerHTML = "<tr><td colspan='4'>لا توجد منتجات حتى الآن</td></tr>";
+    list.innerHTML =
+      "<tr><td colspan='4'>لا توجد منتجات حتى الآن</td></tr>";
     return;
   }
 
@@ -227,10 +248,11 @@ async function loadProducts(){
     const p = doc.data();
     const tr = document.createElement("tr");
 
-    [p.name || "بدون اسم",
-     (p.price ?? 0)+" جنيه",
-     p.stock ?? 0,
-     p.active ? "نشط" : "غير نشط"
+    [
+      p.name || "بدون اسم",
+      (p.price ?? 0)+" جنيه",
+      p.stock ?? 0,
+      p.active ? "نشط" : "غير نشط"
     ].forEach(value => {
       const td = document.createElement("td");
       td.textContent = value;
@@ -241,17 +263,25 @@ async function loadProducts(){
   });
 }
 
+// إضافة منتج جديد
 $("addProductBtn").onclick = async () => {
   const name = $("productName").value.trim();
   const price = Number($("productPrice").value);
   const stock = Number($("productStock").value);
   const category = $("productCategory").value.trim();
 
-  if(!name || $("productPrice").value === "" ||
-     $("productStock").value === "" ||
-     !category || !Number.isFinite(price) ||
-     !Number.isFinite(stock) || price < 0 || stock < 0){
-    showMessage("productMessage","أكمل بيانات المنتج بشكل صحيح","red");
+  if(
+    !name ||
+    $("productPrice").value === "" ||
+    $("productStock").value === "" ||
+    !category ||
+    !Number.isFinite(price) ||
+    !Number.isFinite(stock) ||
+    price < 0 ||
+    stock < 0
+  ){
+    showMessage("productMessage",
+      "أكمل بيانات المنتج بشكل صحيح","red");
     return;
   }
 
@@ -273,19 +303,25 @@ $("addProductBtn").onclick = async () => {
     $("productCategory").value = "";
 
     showMessage("productMessage","تمت إضافة المنتج بنجاح");
+
     await loadProducts();
-    $("productsCount").textContent = await getCount("products");
+
+    $("productsCount").textContent =
+      await getCount("products");
 
   }catch(error){
-    showMessage("productMessage","تعذرت الإضافة: "+error.message,"red");
+    showMessage("productMessage",
+      "تعذرت الإضافة: "+error.message,"red");
   }finally{
     $("addProductBtn").disabled = false;
   }
 };
 
+// تحميل الطلبات والتجار والعملاء
 async function loadCollection(collection,element){
   const snap = await db.collection(collection).get();
   const target = $(element);
+
   target.innerHTML = "";
 
   if(snap.empty){
@@ -296,19 +332,25 @@ async function loadCollection(collection,element){
   snap.forEach(doc => {
     const data = doc.data();
     const row = document.createElement("p");
-    row.textContent = data.name || data.email || data.id || doc.id;
+
+    row.textContent =
+      data.name || data.email || data.id || doc.id;
+
     target.appendChild(row);
   });
 }
 
+// التنقل بين صفحات لوحة التحكم
 document.querySelectorAll("nav button").forEach(button=>{
   button.onclick = ()=>{
     ["products","orders","stores","customers"].forEach(page=>{
       $(page+"Page").classList.add("hidden");
     });
+
     $(button.dataset.page+"Page").classList.remove("hidden");
   };
 });
 </script>
+
 </body>
 </html>
