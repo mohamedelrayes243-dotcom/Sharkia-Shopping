@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharkia Shopping | لوحة الإدارة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#183b2b}
+header{background:#145c39;color:white;padding:20px}
+header h2{margin:0 0 7px}
+header p{margin:0;color:#d5f3df}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:white}
+nav button{border:0;background:#e8f3ec;padding:12px;border-radius:9px;white-space:nowrap;color:#145c39;font-weight:bold}
+nav button.active{background:#145c39;color:white}
+main{padding:16px;max-width:1100px;margin:auto}
+h3{margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:14px;box-shadow:0 2px 8px #0000000a}
+.card small{color:#777}
+.number{font-size:25px;font-weight:bold;margin-top:10px;color:#16804a}
+.panel{background:white;padding:16px;border-radius:14px;margin-top:15px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.action{background:#16804a;color:white;border:0;border-radius:8px;padding:12px;width:100%;font-weight:bold;margin-top:8px}
+.secondary{background:#e9f4ed;color:#145c39}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
+.section{display:none}
+.section.show{display:block}
+footer{text-align:center;color:#888;padding:25px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h2>🐎 SHARKIA SHOPPING</h2>
+<p>لوحة الإدارة الرئيسية</p>
+</header>
+<nav>
+<button class="active" onclick="openTab('home',this)">الرئيسية</button>
+<button onclick="openTab('products',this)">المنتجات</button>
+<button onclick="openTab('orders',this)">الطلبات</button>
+<button onclick="openTab('merchants',this)">التجار</button>
+<button onclick="openTab('customers',this)">العملاء</button>
+<button onclick="openTab('settings',this)">الإعدادات</button>
+</nav>
+<main>
+<section id="home" class="section show">
+<h3>نظرة عامة</h3>
+<div class="grid">
+<div class="card"><small>إجمالي الطلبات</small><div class="number" id="orderCount">0</div></div>
+<div class="card"><small>المنتجات</small><div class="number" id="productCount">0</div></div>
+<div class="card"><small>التجار</small><div class="number" id="merchantCount">0</div></div>
+<div class="card"><small>العملاء</small><div class="number">0</div></div>
+</div>
+<div class="panel">
+<h3>مرحباً بك في إدارة Sharkia Shopping</h3>
+<p>من هنا ستتمكن من إدارة المنتجات والتجار والطلبات والمبيعات.</p>
+</div>
+</section>
+
+<section id="products" class="section">
+<h3>إدارة المنتجات</h3>
+<div class="panel">
+<input id="pname" placeholder="اسم المنتج">
+<input id="pprice" type="number" placeholder="السعر بالجنيه">
+<input id="pstock" type="number" placeholder="الكمية بالمخزون">
+<input id="pcat" placeholder="القسم">
+<button class="action" onclick="addProduct()">إضافة منتج</button>
+</div>
+<div class="panel"><h3>قائمة المنتجات</h3><div id="productList">لا توجد منتجات حتى الآن</div></div>
+</section>
+
+<section id="orders" class="section">
+<h3>إدارة الطلبات</h3>
+<div class="panel">
+<p>ستظهر هنا طلبات العملاء بعد ربط النظام بقاعدة البيانات.</p>
+</div>
+</section>
+
+<section id="merchants" class="section">
+<h3>إدارة التجار</h3>
+<div class="panel">
+<input id="mname" placeholder="اسم التاجر">
+<input id="mstore" placeholder="اسم المتجر">
+<button class="action" onclick="addMerchant()">إضافة سجل تجريبي</button>
+<div id="merchantList">لا يوجد تجار مسجلون</div>
+</div>
+</section>
+
+<section id="customers" class="section">
+<h3>إدارة العملاء</h3>
+<div class="panel">ستظهر حسابات العملاء بعد ربط تسجيل الدخول.</div>
+</section>
+
+<section id="settings" class="section">
+<h3>إعدادات المنصة</h3>
+<div class="panel">
+<p>Sharkia Shopping</p>
+<p>العملة: الجنيه المصري</p>
+<p>لغة المنصة: العربية</p>
+<p>حالة قاعدة البيانات: لم يتم الربط بعد</p>
+</div>
+</section>
+</main>
+<footer>SHARKIA SHOPPING © 2026</footer>
+<script>
+let products=[];
+let merchants=[];
+function openTab(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));
+document.getElementById(id).classList.add('show');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let price=Number(document.getElementById('pprice').value);
+let stock=Number(document.getElementById('pstock').value);
+let category=document.getElementById('pcat').value.trim();
+if(!name||!price||!category){alert('أدخل اسم المنتج والسعر والقسم');return;}
+products.push({name,price,stock,category});
+document.getElementById('productList').innerHTML=products.map(p=>`<p>${p.name} — ${p.price} جنيه — المخزون: ${p.stock}</p>`).join('');
+document.getElementById('productCount').textContent=products.length;
+['pname','pprice','pstock','pcat'].forEach(id=>document.getElementById(id).value='');
+}
+function addMerchant(){
+let name=document.getElementById('mname').value.trim();
+let store=document.getElementById('mstore').value.trim();
+if(!name||!store){alert('أدخل اسم التاجر والمتجر');return;}
+merchants.push({name,store});
+document.getElementById('merchantList').innerHTML=merchants.map(m=>`<p>${m.name} — ${m.store}</p>`).join('');
+document.getElementById('merchantCount').textContent=merchants.length;
+document.getElementById('mname').value='';
+document.getElementById('mstore').value='';
+}
+</script>
+</body>
+</html>
