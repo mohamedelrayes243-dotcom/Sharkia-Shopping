@@ -1,140 +1,314 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sharkia Shopping | لوحة الإدارة</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#183b2b}
-header{background:#145c39;color:white;padding:20px}
-header h2{margin:0 0 7px}
-header p{margin:0;color:#d5f3df}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:white}
-nav button{border:0;background:#e8f3ec;padding:12px;border-radius:9px;white-space:nowrap;color:#145c39;font-weight:bold}
-nav button.active{background:#145c39;color:white}
-main{padding:16px;max-width:1100px;margin:auto}
-h3{margin-top:24px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:18px;border-radius:14px;box-shadow:0 2px 8px #0000000a}
-.card small{color:#777}
-.number{font-size:25px;font-weight:bold;margin-top:10px;color:#16804a}
-.panel{background:white;padding:16px;border-radius:14px;margin-top:15px}
-input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-.action{background:#16804a;color:white;border:0;border-radius:8px;padding:12px;width:100%;font-weight:bold;margin-top:8px}
-.secondary{background:#e9f4ed;color:#145c39}
-table{width:100%;border-collapse:collapse;font-size:13px}
+body{margin:0;font-family:Arial;background:#f3f7f4;color:#183b2b}
+header{background:#087b45;color:white;padding:20px}
+header h2{margin:0}
+.container{max-width:1100px;margin:auto;padding:18px}
+.card{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0000000c}
+input,button,select{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ddd;font-size:15px}
+button{background:#078348;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e7f3eb;color:#087b45}
+button.danger{background:#b83232}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#e9f5ed;padding:15px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{width:auto;flex:1;min-width:100px}
+table{width:100%;border-collapse:collapse}
 td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
-.section{display:none}
-.section.show{display:block}
-footer{text-align:center;color:#888;padding:25px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.hidden{display:none}
+.muted{color:#777}
+#message{padding:10px;border-radius:8px;margin:8px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
+
 <body>
+
 <header>
-<h2>🐎 SHARKIA SHOPPING</h2>
-<p>لوحة الإدارة الرئيسية</p>
+<h2>🐎 Sharkia Shopping</h2>
+<p>لوحة التحكم الرئيسية</p>
 </header>
-<nav>
-<button class="active" onclick="openTab('home',this)">الرئيسية</button>
-<button onclick="openTab('products',this)">المنتجات</button>
-<button onclick="openTab('orders',this)">الطلبات</button>
-<button onclick="openTab('merchants',this)">التجار</button>
-<button onclick="openTab('customers',this)">العملاء</button>
-<button onclick="openTab('settings',this)">الإعدادات</button>
-</nav>
-<main>
-<section id="home" class="section show">
-<h3>نظرة عامة</h3>
-<div class="grid">
-<div class="card"><small>إجمالي الطلبات</small><div class="number" id="orderCount">0</div></div>
-<div class="card"><small>المنتجات</small><div class="number" id="productCount">0</div></div>
-<div class="card"><small>التجار</small><div class="number" id="merchantCount">0</div></div>
-<div class="card"><small>العملاء</small><div class="number">0</div></div>
-</div>
-<div class="panel">
+
+<div class="container">
+
+<section id="login" class="card">
+<h2>تسجيل دخول المدير</h2>
+<p class="muted">سجل الدخول بحساب الإدارة الخاص بك.</p>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">تسجيل الدخول</button>
+<div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
 <h3>مرحباً بك في إدارة Sharkia Shopping</h3>
-<p>من هنا ستتمكن من إدارة المنتجات والتجار والطلبات والمبيعات.</p>
+<p>إدارة المنتجات والطلبات والتجار والعملاء.</p>
+<button class="danger" id="logoutBtn">تسجيل الخروج</button>
+</div>
+
+<div class="stats">
+<div class="stat">الطلبات<strong id="ordersCount">0</strong></div>
+<div class="stat">المنتجات<strong id="productsCount">0</strong></div>
+<div class="stat">التجار<strong id="storesCount">0</strong></div>
+<div class="stat">العملاء<strong id="usersCount">0</strong></div>
+</div>
+
+<div class="card">
+<nav>
+<button data-page="products">المنتجات</button>
+<button data-page="orders">الطلبات</button>
+<button data-page="stores">التجار</button>
+<button data-page="customers">العملاء</button>
+</nav>
+</div>
+
+<section id="productsPage" class="card">
+<h3>إضافة منتج جديد</h3>
+<input id="productName" placeholder="اسم المنتج">
+<input id="productPrice" type="number" min="0" placeholder="السعر بالجنيه">
+<input id="productStock" type="number" min="0" placeholder="الكمية المتاحة">
+<input id="productCategory" placeholder="القسم">
+<button id="addProductBtn">إضافة المنتج إلى المتجر</button>
+<p id="productMessage"></p>
+
+<h3>قائمة المنتجات</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>الحالة</th></tr></thead>
+<tbody id="productsList"></tbody>
+</table>
 </div>
 </section>
 
-<section id="products" class="section">
-<h3>إدارة المنتجات</h3>
-<div class="panel">
-<input id="pname" placeholder="اسم المنتج">
-<input id="pprice" type="number" placeholder="السعر بالجنيه">
-<input id="pstock" type="number" placeholder="الكمية بالمخزون">
-<input id="pcat" placeholder="القسم">
-<button class="action" onclick="addProduct()">إضافة منتج</button>
-</div>
-<div class="panel"><h3>قائمة المنتجات</h3><div id="productList">لا توجد منتجات حتى الآن</div></div>
-</section>
-
-<section id="orders" class="section">
+<section id="ordersPage" class="card hidden">
 <h3>إدارة الطلبات</h3>
-<div class="panel">
-<p>ستظهر هنا طلبات العملاء بعد ربط النظام بقاعدة البيانات.</p>
-</div>
+<div id="ordersList">جاري التحميل...</div>
 </section>
 
-<section id="merchants" class="section">
+<section id="storesPage" class="card hidden">
 <h3>إدارة التجار</h3>
-<div class="panel">
-<input id="mname" placeholder="اسم التاجر">
-<input id="mstore" placeholder="اسم المتجر">
-<button class="action" onclick="addMerchant()">إضافة سجل تجريبي</button>
-<div id="merchantList">لا يوجد تجار مسجلون</div>
-</div>
+<div id="storesList">جاري التحميل...</div>
 </section>
 
-<section id="customers" class="section">
+<section id="customersPage" class="card hidden">
 <h3>إدارة العملاء</h3>
-<div class="panel">ستظهر حسابات العملاء بعد ربط تسجيل الدخول.</div>
+<div id="customersList">جاري التحميل...</div>
 </section>
 
-<section id="settings" class="section">
-<h3>إعدادات المنصة</h3>
-<div class="panel">
-<p>Sharkia Shopping</p>
-<p>العملة: الجنيه المصري</p>
-<p>لغة المنصة: العربية</p>
-<p>حالة قاعدة البيانات: لم يتم الربط بعد</p>
+<div class="card">
+<h3>حالة النظام</h3>
+<p id="connectionStatus">جاري الاتصال بقاعدة البيانات...</p>
 </div>
+
 </section>
-</main>
-<footer>SHARKIA SHOPPING © 2026</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
-let products=[];
-let merchants=[];
-function openTab(id,btn){
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));
-document.getElementById(id).classList.add('show');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+const firebaseConfig = {
+apiKey: "AIzaSyA0unzu0q_DXKIdeek-Wy-Au_hFDRbzbwg",
+authDomain: "sharkia-shopping.firebaseapp.com",
+projectId: "sharkia-shopping",
+storageBucket: "sharkia-shopping.firebasestorage.app",
+messagingSenderId: "541725943499",
+appId: "1:541725943499:web:d4e8c81179a96a84791d4e",
+measurementId: "G-5M6VJWM9P2"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_UID = "fVZlOt5vJkcvaUKw5jgsqlnKkdp2";
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, color="#087b45"){
+  $(id).textContent = message;
+  $(id).style.color = color;
 }
-function addProduct(){
-let name=document.getElementById('pname').value.trim();
-let price=Number(document.getElementById('pprice').value);
-let stock=Number(document.getElementById('pstock').value);
-let category=document.getElementById('pcat').value.trim();
-if(!name||!price||!category){alert('أدخل اسم المنتج والسعر والقسم');return;}
-products.push({name,price,stock,category});
-document.getElementById('productList').innerHTML=products.map(p=>`<p>${p.name} — ${p.price} جنيه — المخزون: ${p.stock}</p>`).join('');
-document.getElementById('productCount').textContent=products.length;
-['pname','pprice','pstock','pcat'].forEach(id=>document.getElementById(id).value='');
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password){
+    showMessage("loginMessage","اكتب البريد وكلمة المرور","red");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+
+  try{
+    await auth.signInWithEmailAndPassword(email,password);
+  }catch(error){
+    showMessage("loginMessage","تعذر تسجيل الدخول: "+error.message,"red");
+  }finally{
+    $("loginBtn").disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(async user => {
+  if(!user){
+    $("login").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  if(user.uid !== ADMIN_UID){
+    await auth.signOut();
+    showMessage("loginMessage","هذا الحساب ليس حساب المدير المصرح به","red");
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("connectionStatus").textContent = "تم تسجيل الدخول. جاري تحميل البيانات...";
+  await loadDashboard();
+});
+
+async function getCount(collection){
+  const snap = await db.collection(collection).get();
+  return snap.size;
 }
-function addMerchant(){
-let name=document.getElementById('mname').value.trim();
-let store=document.getElementById('mstore').value.trim();
-if(!name||!store){alert('أدخل اسم التاجر والمتجر');return;}
-merchants.push({name,store});
-document.getElementById('merchantList').innerHTML=merchants.map(m=>`<p>${m.name} — ${m.store}</p>`).join('');
-document.getElementById('merchantCount').textContent=merchants.length;
-document.getElementById('mname').value='';
-document.getElementById('mstore').value='';
+
+async function loadDashboard(){
+  try{
+    const [products,orders,stores,users] = await Promise.all([
+      getCount("products"),
+      getCount("orders"),
+      getCount("stores"),
+      getCount("users")
+    ]);
+
+    $("productsCount").textContent = products;
+    $("ordersCount").textContent = orders;
+    $("storesCount").textContent = stores;
+    $("usersCount").textContent = users;
+
+    await loadProducts();
+    await loadCollection("orders","ordersList");
+    await loadCollection("stores","storesList");
+    await loadCollection("users","customersList");
+
+    $("connectionStatus").textContent = "متصل بقاعدة بيانات Firestore";
+  }catch(error){
+    $("connectionStatus").textContent = "خطأ في تحميل البيانات: "+error.message;
+  }
 }
+
+async function loadProducts(){
+  const snap = await db.collection("products").get();
+  const list = $("productsList");
+  list.innerHTML = "";
+
+  if(snap.empty){
+    list.innerHTML = "<tr><td colspan='4'>لا توجد منتجات حتى الآن</td></tr>";
+    return;
+  }
+
+  snap.forEach(doc => {
+    const p = doc.data();
+    const tr = document.createElement("tr");
+
+    [p.name || "بدون اسم",
+     (p.price ?? 0)+" جنيه",
+     p.stock ?? 0,
+     p.active ? "نشط" : "غير نشط"
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    list.appendChild(tr);
+  });
+}
+
+$("addProductBtn").onclick = async () => {
+  const name = $("productName").value.trim();
+  const price = Number($("productPrice").value);
+  const stock = Number($("productStock").value);
+  const category = $("productCategory").value.trim();
+
+  if(!name || $("productPrice").value === "" ||
+     $("productStock").value === "" ||
+     !category || !Number.isFinite(price) ||
+     !Number.isFinite(stock) || price < 0 || stock < 0){
+    showMessage("productMessage","أكمل بيانات المنتج بشكل صحيح","red");
+    return;
+  }
+
+  $("addProductBtn").disabled = true;
+
+  try{
+    await db.collection("products").add({
+      name,
+      price,
+      stock,
+      category,
+      active:true,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    $("productName").value = "";
+    $("productPrice").value = "";
+    $("productStock").value = "";
+    $("productCategory").value = "";
+
+    showMessage("productMessage","تمت إضافة المنتج بنجاح");
+    await loadProducts();
+    $("productsCount").textContent = await getCount("products");
+
+  }catch(error){
+    showMessage("productMessage","تعذرت الإضافة: "+error.message,"red");
+  }finally{
+    $("addProductBtn").disabled = false;
+  }
+};
+
+async function loadCollection(collection,element){
+  const snap = await db.collection(collection).get();
+  const target = $(element);
+  target.innerHTML = "";
+
+  if(snap.empty){
+    target.textContent = "لا توجد بيانات حتى الآن";
+    return;
+  }
+
+  snap.forEach(doc => {
+    const data = doc.data();
+    const row = document.createElement("p");
+    row.textContent = data.name || data.email || data.id || doc.id;
+    target.appendChild(row);
+  });
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+  button.onclick = ()=>{
+    ["products","orders","stores","customers"].forEach(page=>{
+      $(page+"Page").classList.add("hidden");
+    });
+    $(button.dataset.page+"Page").classList.remove("hidden");
+  };
+});
 </script>
 </body>
 </html>
