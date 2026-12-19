@@ -1,284 +1,329 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sharkia Shopping - الإدارة</title>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f3f7f4;color:#183b2b}
-header{background:#087b45;color:white;padding:20px}
-header h2{margin:0}
-.container{max-width:1150px;margin:auto;padding:14px}
-.card{background:white;border-radius:14px;padding:17px;margin:13px 0;box-shadow:0 3px 12px #0000000c}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #ddd;font-size:15px}
-button{background:#078348;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.secondary{background:#e5f3e9;color:#087b45}
-.danger{background:#b83232;color:white}
-.warning{background:#e9a529;color:#222}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.stat{background:#e9f5ed;padding:15px;border-radius:12px;text-align:center}
-.stat strong{display:block;font-size:24px;margin-top:8px}
-nav{display:flex;gap:7px;flex-wrap:wrap}
-nav button{flex:1;min-width:100px}
-table{width:100%;border-collapse:collapse;min-width:500px}
-td,th{padding:11px;border-bottom:1px solid #eee;text-align:right}
-.hidden{display:none!important}
-.muted{color:#777}
-.actions{display:flex;gap:5px;min-width:145px}
-.actions button{font-size:12px;padding:9px}
-.message{padding:10px;margin:8px 0;border-radius:8px}
-.success{background:#e5f6e9;color:#087b45}
-.error{background:#ffe9e9;color:#b83232}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-@media(max-width:600px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.container{padding:7px}
-.card{padding:12px}
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Sharkia Shopping - الإدارة&lt;/title&gt;
+&lt;style&gt;
+* {box-sizing:border-box}
+body {margin:0;font-family:Arial;background:#f3f7f4;color:#183b2b}
+header {background:#087b45;color:white;padding:20px}
+header h2 {margin:0}
+.container {max-width:1150px;margin:auto;padding:14px}
+.card {background:white;border-radius:14px;padding:17px;margin:13px 0;box-shadow:0 3px 12px #0000000c}
+input, select, button, textarea {width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #ddd;font-size:15px;font-family:Arial}
+button {background:#078348;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled {opacity:.5}
+.secondary {background:#e5f3e9;color:#087b45}
+.danger {background:#b83232;color:white}
+.warning {background:#e9a529;color:#222}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat {background:#e9f5ed;padding:15px;border-radius:12px;text-align:center}
+.stat strong {display:block;font-size:24px;margin-top:8px}
+nav {display:flex;gap:7px;flex-wrap:wrap}
+nav button {flex:1;min-width:100px}
+table {width:100%;border-collapse:collapse;min-width:620px}
+td, th {padding:11px;border-bottom:1px solid #eee;text-align:right}
+.hidden {display:none!important}
+.muted {color:#777}
+.actions {display:flex;gap:5px;min-width:150px}
+.actions button {font-size:12px;padding:9px}
+.message {padding:10px;margin:8px 0;border-radius:8px}
+.success {background:#e5f6e9;color:#087b45}
+.error {background:#ffe9e9;color:#b83232}
+.section-title {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.form-grid .full {grid-column:1 / -1}
+.field label {display:block;margin:8px 0 0;font-weight:bold;font-size:14px}
+.hint {display:block;color:#777;font-size:12px;margin-top:2px}
+textarea {min-height:90px;resize:vertical}
+.preview {display:flex;gap:14px;align-items:flex-start;background:#f7fbf8;border:1px dashed #b9dcc6;border-radius:12px;padding:12px;margin-top:10px;flex-wrap:wrap}
+.preview img {width:170px;height:170px;object-fit:cover;border-radius:12px;background:#e9f0eb}
+.preview-body {flex:1;min-width:220px}
+.preview-body h4 {margin:0 0 6px}
+.tag {display:inline-block;background:#e5f3e9;color:#087b45;border-radius:20px;padding:3px 10px;margin:3px 3px 0;font-size:12px}
+.old-price {text-decoration:line-through;color:#8a8a8a;margin-inline-start:8px;font-weight:normal}
+@media (max-width:600px) {
+.stats {grid-template-columns:repeat(2,1fr)}
+.container {padding:7px}
+.card {padding:12px}
+.form-grid {grid-template-columns:1fr}
 }
-</style>
-</head>
-
-<body>
-
-<header>
-<h2>🐎 Sharkia Shopping</h2>
-<p>لوحة الإدارة الرئيسية</p>
-</header>
-
-<div class="container">
-
-<section id="login" class="card">
-<h2>تسجيل دخول المدير</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn">تسجيل الدخول</button>
-<div id="loginMessage"></div>
-</section>
-
-<section id="dashboard" class="hidden">
-
-<div class="card">
-<h3>مرحباً بك في إدارة Sharkia Shopping</h3>
-<p>إدارة المتجر والمنتجات والأقسام.</p>
-<button class="danger" id="logoutBtn">تسجيل الخروج</button>
-</div>
-
-<div class="stats">
-<div class="stat">الطلبات<strong id="ordersCount">0</strong></div>
-<div class="stat">المنتجات<strong id="productsCount">0</strong></div>
-<div class="stat">التجار<strong id="storesCount">0</strong></div>
-<div class="stat">العملاء<strong id="usersCount">0</strong></div>
-</div>
-
-<div class="card">
-<nav>
-<button data-page="products">المنتجات</button>
-<button data-page="categories">الأقسام</button>
-<button data-page="orders">الطلبات</button>
-<button data-page="stores">التجار</button>
-<button data-page="customers">العملاء</button>
-</nav>
-</div>
-
-<!-- المنتجات -->
-<section id="productsPage" class="card">
-
-<div class="section-title">
-<h3>إدارة المنتجات</h3>
-<button class="secondary" id="refreshProducts" style="width:auto">تحديث القائمة</button>
-</div>
-
-<h3 id="productFormTitle">إضافة منتج جديد</h3>
-
-<input id="productName" placeholder="اسم المنتج">
-<input id="productPrice" type="number" min="0" placeholder="السعر بالجنيه">
-<input id="productStock" type="number" min="0" placeholder="الكمية المتاحة">
-
-<select id="productCategory">
-<option value="">اختر القسم</option>
-</select>
-
-<input id="productImage" type="url" placeholder="رابط صورة المنتج (اختياري)">
-
-<button id="saveProductBtn">إضافة المنتج</button>
-<button id="cancelEditBtn" class="secondary hidden">إلغاء التعديل</button>
-<div id="productMessage"></div>
-
-<hr>
-
-<h3>قائمة المنتجات</h3>
-<div style="overflow-x:auto">
-<table>
-<thead>
-<tr>
-<th>المنتج</th>
-<th>السعر</th>
-<th>المخزون</th>
-<th>القسم</th>
-<th>الحالة</th>
-<th>الإجراءات</th>
-</tr>
-</thead>
-<tbody id="productsList"></tbody>
-</table>
-</div>
-</section>
-
-<!-- الأقسام -->
-<section id="categoriesPage" class="card hidden">
-
-<h3>إدارة أقسام المتجر</h3>
-
-<input id="categoryName" placeholder="اسم القسم الجديد">
-<button id="saveCategoryBtn">إضافة القسم</button>
-<div id="categoryMessage"></div>
-
-<hr>
-
-<h3>الأقسام الحالية</h3>
-<div style="overflow-x:auto">
-<table>
-<thead>
-<tr>
-<th>اسم القسم</th>
-<th>الحالة</th>
-<th>الإجراءات</th>
-</tr>
-</thead>
-<tbody id="categoriesList"></tbody>
-</table>
-</div>
-</section>
-
-<!-- الطلبات -->
-<section id="ordersPage" class="card hidden">
-<h3>إدارة الطلبات</h3>
-<div id="ordersList">لا توجد بيانات.</div>
-</section>
-
-<!-- التجار -->
-<section id="storesPage" class="card hidden">
-<h3>إدارة التجار</h3>
-<div id="storesList">لا توجد بيانات.</div>
-</section>
-
-<!-- العملاء -->
-<section id="customersPage" class="card hidden">
-<h3>إدارة العملاء</h3>
-<div id="customersList">لا توجد بيانات.</div>
-</section>
-
-<div class="card">
-<h3>حالة النظام</h3>
-<p id="connectionStatus">جاري الاتصال...</p>
-</div>
-
-</section>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<script>
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+&lt;h2&gt;🐎 Sharkia Shopping&lt;/h2&gt;
+&lt;p&gt;لوحة الإدارة الرئيسية&lt;/p&gt;
+&lt;/header&gt;
+&lt;div class="container"&gt;
+&lt;section id="login" class="card"&gt;
+&lt;h2&gt;تسجيل دخول المدير&lt;/h2&gt;
+&lt;input id="email" type="email" placeholder="البريد الإلكتروني"&gt;
+&lt;input id="password" type="password" placeholder="كلمة المرور"&gt;
+&lt;button id="loginBtn"&gt;تسجيل الدخول&lt;/button&gt;
+&lt;div id="loginMessage"&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="dashboard" class="hidden"&gt;
+&lt;div class="card"&gt;
+&lt;h3&gt;مرحباً بك في إدارة Sharkia Shopping&lt;/h3&gt;
+&lt;p&gt;إدارة المتجر والمنتجات والأقسام.&lt;/p&gt;
+&lt;button class="danger" id="logoutBtn"&gt;تسجيل الخروج&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class="stats"&gt;
+&lt;div class="stat"&gt;الطلبات&lt;strong id="ordersCount"&gt;0&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat"&gt;المنتجات&lt;strong id="productsCount"&gt;0&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat"&gt;التجار&lt;strong id="storesCount"&gt;0&lt;/strong&gt;&lt;/div&gt;
+&lt;div class="stat"&gt;العملاء&lt;strong id="usersCount"&gt;0&lt;/strong&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="card"&gt;
+&lt;nav&gt;
+&lt;button data-page="products"&gt;المنتجات&lt;/button&gt;
+&lt;button data-page="categories"&gt;الأقسام&lt;/button&gt;
+&lt;button data-page="orders"&gt;الطلبات&lt;/button&gt;
+&lt;button data-page="stores"&gt;التجار&lt;/button&gt;
+&lt;button data-page="customers"&gt;العملاء&lt;/button&gt;
+&lt;/nav&gt;
+&lt;/div&gt;
+&lt;section id="productsPage" class="card"&gt;
+&lt;div class="section-title"&gt;
+&lt;h3&gt;إدارة المنتجات&lt;/h3&gt;
+&lt;button class="secondary" id="refreshProducts" style="width:auto"&gt;تحديث القائمة&lt;/button&gt;
+&lt;/div&gt;
+&lt;h3 id="productFormTitle"&gt;إضافة منتج جديد&lt;/h3&gt;
+&lt;div class="form-grid"&gt;
+&lt;div class="field full"&gt;
+&lt;label for="productName"&gt;اسم المنتج&lt;/label&gt;
+&lt;input id="productName" placeholder="مثال: تيشيرت قطن"&gt;
+&lt;/div&gt;
+&lt;div class="field full"&gt;
+&lt;label for="productDescription"&gt;وصف المنتج&lt;/label&gt;
+&lt;textarea id="productDescription" placeholder="اكتب وصفاً تفصيلياً للمنتج"&gt;&lt;/textarea&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productPrice"&gt;السعر العادي (جنيه)&lt;/label&gt;
+&lt;input id="productPrice" type="number" min="0" step="0.01" placeholder="150"&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productDiscountPrice"&gt;السعر بعد الخصم (اختياري)&lt;/label&gt;
+&lt;input id="productDiscountPrice" type="number" min="0" step="0.01" placeholder="120"&gt;
+&lt;span class="hint"&gt;اتركه فارغاً إذا لم يوجد خصم.&lt;/span&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productStock"&gt;الكمية المتاحة&lt;/label&gt;
+&lt;input id="productStock" type="number" min="0" step="1" placeholder="10"&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productCategory"&gt;القسم&lt;/label&gt;
+&lt;select id="productCategory"&gt;
+&lt;option value=""&gt;اختر القسم&lt;/option&gt;
+&lt;/select&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productBrand"&gt;البراند&lt;/label&gt;
+&lt;input id="productBrand" placeholder="مثال: Sharkia"&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productSku"&gt;كود المنتج SKU (اختياري)&lt;/label&gt;
+&lt;input id="productSku" placeholder="SHK-001"&gt;
+&lt;/div&gt;
+&lt;div class="field full"&gt;
+&lt;label for="productImage"&gt;رابط صورة المنتج HTTPS (اختياري)&lt;/label&gt;
+&lt;input id="productImage" type="url" placeholder="https://example.com/image.jpg"&gt;
+&lt;span class="hint"&gt;لا يوجد رفع صور بعد... استخدم رابط HTTPS فقط.&lt;/span&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productColors"&gt;الألوان (مفصولة بفاصلة)&lt;/label&gt;
+&lt;input id="productColors" placeholder="أسود, أبيض"&gt;
+&lt;/div&gt;
+&lt;div class="field"&gt;
+&lt;label for="productSizes"&gt;المقاسات (مفصولة بفاصلة)&lt;/label&gt;
+&lt;input id="productSizes" placeholder="M, L, XL"&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="preview"&gt;
+&lt;img id="previewImage" src="https://placehold.co/400x400/e9f0eb/087b43?text=Sharkia+Shopping" alt="معاينة المنتج"&gt;
+&lt;div class="preview-body"&gt;
+&lt;h4 id="previewName"&gt;معاينة المنتج&lt;/h4&gt;
+&lt;p id="previewPrice" class="muted"&gt;السعر: 0 جنيه&lt;/p&gt;
+&lt;p id="previewDescription" class="muted"&gt;لا يوجد وصف بعد.&lt;/p&gt;
+&lt;p id="previewMeta" class="muted"&gt;القسم: غير محدد | البراند: غير محدد | المخزون: 0&lt;/p&gt;
+&lt;div id="previewTags"&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="productMessage"&gt;&lt;/div&gt;
+&lt;button id="saveProductBtn"&gt;إضافة المنتج&lt;/button&gt;
+&lt;button id="cancelEditBtn" class="secondary hidden"&gt;إلغاء التعديل&lt;/button&gt;
+&lt;hr&gt;
+&lt;h3&gt;قائمة المنتجات&lt;/h3&gt;
+&lt;div style="overflow-x:auto"&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;المنتج&lt;/th&gt;
+&lt;th&gt;السعر&lt;/th&gt;
+&lt;th&gt;المخزون&lt;/th&gt;
+&lt;th&gt;القسم&lt;/th&gt;
+&lt;th&gt;الحالة&lt;/th&gt;
+&lt;th&gt;الإجراءات&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody id="productsList"&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="categoriesPage" class="card hidden"&gt;
+&lt;h3&gt;إدارة أقسام المتجر&lt;/h3&gt;
+&lt;input id="categoryName" placeholder="اسم القسم الجديد"&gt;
+&lt;button id="saveCategoryBtn"&gt;إضافة القسم&lt;/button&gt;
+&lt;div id="categoryMessage"&gt;&lt;/div&gt;
+&lt;hr&gt;
+&lt;h3&gt;الأقسام الحالية&lt;/h3&gt;
+&lt;div style="overflow-x:auto"&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;اسم القسم&lt;/th&gt;
+&lt;th&gt;الحالة&lt;/th&gt;
+&lt;th&gt;الإجراءات&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody id="categoriesList"&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="ordersPage" class="card hidden"&gt;
+&lt;h3&gt;إدارة الطلبات&lt;/h3&gt;
+&lt;div id="ordersList"&gt;لا توجد بيانات.&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="storesPage" class="card hidden"&gt;
+&lt;h3&gt;إدارة التجار&lt;/h3&gt;
+&lt;div id="storesList"&gt;لا توجد بيانات.&lt;/div&gt;
+&lt;/section&gt;
+&lt;section id="customersPage" class="card hidden"&gt;
+&lt;h3&gt;إدارة العملاء&lt;/h3&gt;
+&lt;div id="customersList"&gt;لا توجد بيانات.&lt;/div&gt;
+&lt;/section&gt;
+&lt;div class="card"&gt;
+&lt;h3&gt;حالة النظام&lt;/h3&gt;
+&lt;p id="connectionStatus"&gt;جاري الاتصال...&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;/div&gt;
+&lt;script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"&gt;&lt;/script&gt;
+&lt;script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"&gt;&lt;/script&gt;
+&lt;script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"&gt;&lt;/script&gt;
+&lt;script&gt;
 const firebaseConfig = {
-apiKey: "AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",
-authDomain: "sharkia-shopping.firebaseapp.com",
-projectId: "sharkia-shopping",
-storageBucket: "sharkia-shopping.firebasestorage.app",
-messagingSenderId: "541725943499",
-appId: "1:541725943499:web:d4e8c81179a96a84791d4e",
-measurementId: "G-5M6VJWM9P2"
+  apiKey: "AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",
+  authDomain: "sharkia-shopping.firebaseapp.com",
+  projectId: "sharkia-shopping",
+  storageBucket: "sharkia-shopping.firebasestorage.app",
+  messagingSenderId: "541725943499",
+  appId: "1:541725943499:web:d4e8c81179a96a84791d4e",
+  measurementId: "G-5M6VJWM9P2"
 };
-
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.firestore();
-
 const ADMIN_UID = "yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
-
 const $ = id => document.getElementById(id);
-
+const PAGES = ["products", "categories", "orders", "stores", "customers"];
+const PLACEHOLDER_IMAGE = "https://placehold.co/400x300/e9f0eb/087b43?text=Sharkia+Shopping";
 let editingProductId = null;
 let editingCategoryId = null;
 let productsCache = [];
 let categoriesCache = [];
 
-function message(id,text,type="success"){
-  const el = $(id);
+function resolveElement(idOrElement) {
+  if (!idOrElement) return null;
+  if (typeof idOrElement === "string") return document.getElementById(idOrElement);
+  return idOrElement;
+}
+
+function message(id, text, type = "success") {
+  const el = resolveElement(id);
+  if (!el) return;
   el.textContent = text;
   el.className = "message " + type;
 }
 
-function clearMessage(id){
-  $(id).textContent = "";
-  $(id).className = "";
+function clearMessage(id) {
+  const el = resolveElement(id);
+  if (!el) return;
+  el.textContent = "";
+  el.className = "";
 }
 
-// تسجيل الدخول
+function parseList(value) {
+  return String(value || "").split(",").map(item => item.trim()).filter(Boolean);
+}
+
+function toNumber(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  if (text === "") return null;
+  const num = Number(text);
+  return Number.isFinite(num) ? num : null;
+}
+
+function isHttpsUrl(value) {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch (error) {
+    return false;
+  }
+}
+
 $("loginBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
-
-  if(!email || !password){
-    message("loginMessage","اكتب البريد وكلمة المرور","error");
+  if (!email || !password) {
+    message("loginMessage", "اكتب البريد وكلمة المرور", "error");
     return;
   }
-
   $("loginBtn").disabled = true;
-
-  try{
-    await auth.signInWithEmailAndPassword(email,password);
-  }catch(error){
-    message("loginMessage","خطأ: "+error.message,"error");
-  }finally{
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (error) {
+    message("loginMessage", "خطأ: " + error.message, "error");
+  } finally {
     $("loginBtn").disabled = false;
   }
 };
 
 $("logoutBtn").onclick = () => auth.signOut();
 
-// متابعة المستخدم
 auth.onAuthStateChanged(async user => {
-  if(!user){
+  if (!user) {
     $("login").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
     return;
   }
-
-  if(user.uid !== ADMIN_UID){
+  if (user.uid !== ADMIN_UID) {
     await auth.signOut();
-    message("loginMessage","هذا الحساب غير مصرح له بالإدارة","error");
+    message("loginMessage", "هذا الحساب غير مصرح له بالإدارة", "error");
     return;
   }
-
   $("login").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-
   await loadDashboard();
 });
 
-// تحميل البيانات
-async function getCount(name){
+async function getCount(name) {
   const snap = await db.collection(name).get();
   return snap.size;
 }
 
-async function loadDashboard(){
+async function loadDashboard() {
   $("connectionStatus").textContent = "جاري تحميل البيانات...";
-
-  try{
+  try {
     const counts = await Promise.all([
       getCount("orders"),
       getCount("products"),
       getCount("stores"),
       getCount("users")
     ]);
-
     $("ordersCount").textContent = counts[0];
     $("productsCount").textContent = counts[1];
     $("storesCount").textContent = counts[2];
@@ -287,55 +332,40 @@ async function loadDashboard(){
     await Promise.all([
       loadProducts(),
       loadCategories(),
-      loadCollection("orders","ordersList"),
-      loadCollection("stores","storesList"),
-      loadCollection("users","customersList")
+      loadCollection("orders", "ordersList"),
+      loadCollection("stores", "storesList"),
+      loadCollection("users", "customersList")
     ]);
 
-    $("connectionStatus").textContent =
-      "متصل بقاعدة بيانات Firebase بنجاح";
-
-  }catch(error){
-    $("connectionStatus").textContent =
-      "خطأ في الاتصال: "+error.message;
+    $("connectionStatus").textContent = "متصل بقاعدة بيانات Firebase بنجاح";
+  } catch (error) {
+    $("connectionStatus").textContent = "خطأ في الاتصال: " + error.message;
   }
 }
 
-// تحميل الأقسام
-async function loadCategories(){
+async function loadCategories() {
   const snap = await db.collection("categories").get();
-
   categoriesCache = [];
   snap.forEach(doc => {
-    categoriesCache.push({
-      id:doc.id,
-      ...doc.data()
-    });
+    categoriesCache.push({ id: doc.id, ...doc.data() });
   });
-
   renderCategories();
   updateCategorySelect();
 }
 
-function renderCategories(){
+function renderCategories() {
   const list = $("categoriesList");
   list.innerHTML = "";
-
-  if(categoriesCache.length === 0){
-    list.innerHTML =
-      "<tr><td colspan='3'>لا توجد أقسام حتى الآن</td></tr>";
+  if (categoriesCache.length === 0) {
+    list.innerHTML = "&lt;tr&gt;&lt;td colspan='3'&gt;لا توجد أقسام حتى الآن&lt;/td&gt;&lt;/tr&gt;";
     return;
   }
-
   categoriesCache.forEach(cat => {
     const tr = document.createElement("tr");
-
     const name = document.createElement("td");
     name.textContent = cat.name || "بدون اسم";
-
     const status = document.createElement("td");
     status.textContent = cat.active === false ? "متوقف" : "نشط";
-
     const actions = document.createElement("td");
     actions.className = "actions";
 
@@ -349,23 +379,20 @@ function renderCategories(){
     remove.className = "danger";
     remove.onclick = () => deleteCategory(cat.id);
 
-    actions.append(edit,remove);
-    tr.append(name,status,actions);
+    actions.append(edit, remove);
+    tr.append(name, status, actions);
     list.appendChild(tr);
   });
 }
 
-function updateCategorySelect(){
+function updateCategorySelect() {
   const select = $("productCategory");
   const oldValue = select.value;
-
   select.innerHTML = "";
-
   const first = document.createElement("option");
   first.value = "";
   first.textContent = "اختر القسم";
   select.appendChild(first);
-
   categoriesCache
     .filter(cat => cat.active !== false)
     .forEach(cat => {
@@ -374,140 +401,159 @@ function updateCategorySelect(){
       option.textContent = cat.name;
       select.appendChild(option);
     });
-
-  if([...select.options].some(o => o.value === oldValue)){
+  if ([...select.options].some(o => o.value === oldValue)) {
     select.value = oldValue;
   }
+  updatePreview();
 }
 
-// إضافة قسم
 $("saveCategoryBtn").onclick = async () => {
   const name = $("categoryName").value.trim();
-
-  if(!name){
-    message("categoryMessage","اكتب اسم القسم","error");
+  if (!name) {
+    message("categoryMessage", "اكتب اسم القسم", "error");
     return;
   }
-
   const exists = categoriesCache.some(cat =>
-    cat.name?.trim().toLowerCase() === name.toLowerCase()
-    && cat.id !== editingCategoryId
+    cat.name?.trim().toLowerCase() === name.toLowerCase() &&
+    cat.id !== editingCategoryId
   );
-
-  if(exists){
-    message("categoryMessage","هذا القسم موجود بالفعل","error");
+  if (exists) {
+    message("categoryMessage", "هذا القسم موجود بالفعل", "error");
     return;
   }
 
   $("saveCategoryBtn").disabled = true;
-
-  try{
-    if(editingCategoryId){
-      await db.collection("categories")
-        .doc(editingCategoryId)
-        .update({name:name});
-    }else{
+  try {
+    if (editingCategoryId) {
+      await db.collection("categories").doc(editingCategoryId).update({ name: name });
+    } else {
       await db.collection("categories").add({
-        name:name,
-        active:true,
-        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        name: name,
+        active: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     }
-
     editingCategoryId = null;
     $("categoryName").value = "";
     $("saveCategoryBtn").textContent = "إضافة القسم";
-
-    message("categoryMessage","تم حفظ القسم بنجاح");
+    message("categoryMessage", "تم حفظ القسم بنجاح");
     await loadCategories();
-
-  }catch(error){
-    message("categoryMessage","خطأ: "+error.message,"error");
-  }finally{
+  } catch (error) {
+    message("categoryMessage", "خطأ: " + error.message, "error");
+  } finally {
     $("saveCategoryBtn").disabled = false;
   }
 };
 
-// تعديل قسم
-function editCategory(id){
+function editCategory(id) {
   const cat = categoriesCache.find(x => x.id === id);
-  if(!cat) return;
-
+  if (!cat) return;
   editingCategoryId = id;
   $("categoryName").value = cat.name || "";
   $("saveCategoryBtn").textContent = "حفظ تعديل القسم";
-
-  message("categoryMessage","أنت تعدل القسم: "+cat.name);
+  message("categoryMessage", "أنت تعدل القسم: " + cat.name);
 }
 
-// حذف قسم
-async function deleteCategory(id){
+async function deleteCategory(id) {
   const cat = categoriesCache.find(x => x.id === id);
-  if(!cat) return;
-
+  if (!cat) return;
   const used = productsCache.some(p => p.category === cat.name);
-
-  if(used){
+  if (used) {
     alert("لا يمكن حذف هذا القسم لأنه مستخدم في منتجات. غيّر أقسام هذه المنتجات أولاً.");
     return;
   }
-
-  if(!confirm("هل تريد حذف القسم "+cat.name+"؟")) return;
-
-  try{
+  if (!confirm("هل تريد حذف القسم " + cat.name + "؟")) return;
+  try {
     await db.collection("categories").doc(id).delete();
-    if(editingCategoryId === id){
+    if (editingCategoryId === id) {
       editingCategoryId = null;
       $("categoryName").value = "";
       $("saveCategoryBtn").textContent = "إضافة القسم";
     }
-    message("categoryMessage","تم حذف القسم");
+    message("categoryMessage", "تم حذف القسم");
     await loadCategories();
-  }catch(error){
-    message("categoryMessage","خطأ: "+error.message,"error");
+  } catch (error) {
+    message("categoryMessage", "خطأ: " + error.message, "error");
   }
 }
 
-// تحميل المنتجات
-async function loadProducts(){
+async function loadProducts() {
   const snap = await db.collection("products").get();
-
   productsCache = [];
   snap.forEach(doc => {
-    productsCache.push({
-      id:doc.id,
-      ...doc.data()
-    });
+    productsCache.push({ id: doc.id, ...doc.data() });
   });
-
   renderProducts();
   $("productsCount").textContent = productsCache.length;
 }
 
-function renderProducts(){
+function productImageUrl(p) {
+  return p.imageUrl || p.image || PLACEHOLDER_IMAGE;
+}
+
+function sellingPrice(p) {
+  const price = toNumber(p.price);
+  const discount = toNumber(p.discountPrice);
+  const original = toNumber(p.originalPrice);
+  if (price !== null) return price;
+  if (discount !== null) return discount;
+  if (original !== null) return original;
+  return 0;
+}
+
+function renderProducts() {
   const list = $("productsList");
   list.innerHTML = "";
-
-  if(productsCache.length === 0){
-    list.innerHTML =
-      "<tr><td colspan='6'>لا توجد منتجات حتى الآن</td></tr>";
+  if (productsCache.length === 0) {
+    list.innerHTML = "&lt;tr&gt;&lt;td colspan='6'&gt;لا توجد منتجات حتى الآن&lt;/td&gt;&lt;/tr&gt;";
     return;
   }
-
   productsCache.forEach(p => {
     const tr = document.createElement("tr");
 
-    const values = [
-      p.name || "بدون اسم",
-      (p.price ?? 0)+" جنيه",
-      p.stock ?? 0,
+    const info = document.createElement("td");
+    const title = document.createElement("strong");
+    title.textContent = p.name || "بدون اسم";
+    info.appendChild(title);
+    const details = [];
+    if (p.brand) details.push("البراند: " + p.brand);
+    if (p.sku) details.push("SKU: " + p.sku);
+    const colors = Array.isArray(p.colors) ? p.colors : parseList(p.colors);
+    const sizes = Array.isArray(p.sizes) ? p.sizes : parseList(p.sizes);
+    if (colors.length) details.push("الألوان: " + colors.join("، "));
+    if (sizes.length) details.push("المقاسات: " + sizes.join("، "));
+    if (details.length) {
+      const small = document.createElement("div");
+      small.className = "muted";
+      small.textContent = details.join(" | ");
+      info.appendChild(small);
+    }
+
+    const priceCell = document.createElement("td");
+    const current = sellingPrice(p);
+    const original = toNumber(p.originalPrice);
+    priceCell.textContent = current + " جنيه";
+    if (original !== null && original > current) {
+      const old = document.createElement("span");
+      old.className = "old-price";
+      old.textContent = original + " جنيه";
+      priceCell.appendChild(old);
+    }
+
+    const cells = [
+      info,
+      priceCell,
+      String(p.stock ?? 0),
       p.category || "بدون قسم",
       p.active === false ? "متوقف" : "نشط"
     ];
-
-    values.forEach(value => {
+    cells.forEach(value => {
       const td = document.createElement("td");
-      td.textContent = value;
+      if (value instanceof Node) {
+        td.appendChild(value);
+      } else {
+        td.textContent = value;
+      }
       tr.appendChild(td);
     });
 
@@ -529,196 +575,254 @@ function renderProducts(){
     remove.className = "danger";
     remove.onclick = () => deleteProduct(p.id);
 
-    actions.append(edit,toggle,remove);
+    actions.append(edit, toggle, remove);
     tr.appendChild(actions);
     list.appendChild(tr);
   });
 }
 
-// حفظ منتج جديد أو تعديل منتج
-$("saveProductBtn").onclick = async () => {
+function collectProductForm() {
   const name = $("productName").value.trim();
-  const priceText = $("productPrice").value;
-  const stockText = $("productStock").value;
-  const price = Number(priceText);
-  const stock = Number(stockText);
+  const description = $("productDescription").value.trim();
+  const regularText = $("productPrice").value.trim();
+  const discountText = $("productDiscountPrice").value.trim();
+  const stockText = $("productStock").value.trim();
   const category = $("productCategory").value;
-  const image = $("productImage").value.trim();
+  const brand = $("productBrand").value.trim();
+  const sku = $("productSku").value.trim();
+  const imageUrl = $("productImage").value.trim();
+  const colors = parseList($("productColors").value);
+  const sizes = parseList($("productSizes").value);
 
-  if(
-    !name || priceText === "" || stockText === "" ||
-    !category || !Number.isFinite(price) ||
-    !Number.isFinite(stock) || price < 0 || stock < 0
-  ){
-    message("productMessage","أكمل بيانات المنتج بشكل صحيح","error");
+  const regularPrice = toNumber(regularText);
+  const stock = toNumber(stockText);
+  const discountPrice = discountText === "" ? null : toNumber(discountText);
+
+  const errors = [];
+  if (!name) errors.push("اسم المنتج");
+  if (regularPrice === null || regularPrice &lt; 0) errors.push("السعر العادي");
+  if (stock === null || stock &lt; 0) errors.push("الكمية المتاحة");
+  if (!category) errors.push("القسم");
+  if (discountText !== "" && (discountPrice === null || discountPrice &lt; 0)) errors.push("السعر بعد الخصم");
+  if (imageUrl && !isHttpsUrl(imageUrl)) errors.push("رابط الصورة يجب أن يكون HTTPS");
+
+  if (errors.length) return { errors: errors };
+
+  const selling = discountPrice !== null && discountPrice > 0 ? discountPrice : regularPrice;
+  const data = {
+    name: name,
+    description: description,
+    price: selling,
+    originalPrice: regularPrice,
+    discountPrice: discountPrice === null ? null : discountPrice,
+    stock: stock,
+    category: category,
+    brand: brand,
+    sku: sku,
+    imageUrl: imageUrl,
+    image: imageUrl,
+    colors: colors,
+    sizes: sizes,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  return { data: data };
+}
+
+$("saveProductBtn").onclick = async () => {
+  const result = collectProductForm();
+  if (result.errors) {
+    message("productMessage", "أكمل البيانات بشكل صحيح: " + result.errors.join("، "), "error");
     return;
   }
-
-  if(image){
-    try{
-      const url = new URL(image);
-      if(url.protocol !== "https:"){
-        throw new Error("invalid URL");
-      }
-    }catch(e){
-      message("productMessage","رابط الصورة غير صحيح. استخدم رابط HTTPS.","error");
-      return;
-    }
-  }
-
-  const data = {
-    name,
-    price,
-    stock,
-    category,
-    imageUrl:image,
-    active:true,
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  };
-
+  const data = result.data;
   $("saveProductBtn").disabled = true;
-
-  try{
-    if(editingProductId){
+  try {
+    if (editingProductId) {
       const old = productsCache.find(p => p.id === editingProductId);
       data.active = old ? old.active !== false : true;
-
-      await db.collection("products")
-        .doc(editingProductId)
-        .update(data);
-
-      message("productMessage","تم تعديل المنتج بنجاح");
-    }else{
-      data.createdAt =
-        firebase.firestore.FieldValue.serverTimestamp();
-
+      await db.collection("products").doc(editingProductId).update(data);
+      message("productMessage", "تم تعديل المنتج بنجاح");
+    } else {
+      data.active = true;
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
       await db.collection("products").add(data);
-      message("productMessage","تمت إضافة المنتج بنجاح");
+      message("productMessage", "تمت إضافة المنتج بنجاح");
     }
-
     resetProductForm();
     await loadProducts();
-
-  }catch(error){
-    message("productMessage","خطأ: "+error.message,"error");
-  }finally{
+  } catch (error) {
+    message("productMessage", "خطأ: " + error.message, "error");
+  } finally {
     $("saveProductBtn").disabled = false;
   }
 };
 
-// تعديل منتج
-function editProduct(id){
+function editProduct(id) {
   const p = productsCache.find(x => x.id === id);
-  if(!p) return;
-
+  if (!p) return;
   editingProductId = id;
-
+  const select = $("productCategory");
+  if (p.category && ![...select.options].some(o => o.value === p.category)) {
+    const option = document.createElement("option");
+    option.value = p.category;
+    option.textContent = p.category;
+    select.appendChild(option);
+  }
+  const regular = toNumber(p.originalPrice);
+  const price = toNumber(p.price);
+  const discount = toNumber(p.discountPrice);
+  const base = regular !== null ? regular : price;
+  const hasDiscount = discount !== null && discount > 0 && discount !== base;
   $("productName").value = p.name || "";
-  $("productPrice").value = p.price ?? "";
+  $("productDescription").value = p.description || "";
+  $("productPrice").value = base !== null ? base : "";
+  $("productDiscountPrice").value = hasDiscount ? discount : "";
   $("productStock").value = p.stock ?? "";
-  $("productCategory").value = p.category || "";
-  $("productImage").value = p.imageUrl || "";
-
+  select.value = p.category || "";
+  $("productBrand").value = p.brand || "";
+  $("productSku").value = p.sku || "";
+  $("productImage").value = p.imageUrl || p.image || "";
+  const colors = Array.isArray(p.colors) ? p.colors : parseList(p.colors);
+  const sizes = Array.isArray(p.sizes) ? p.sizes : parseList(p.sizes);
+  $("productColors").value = colors.join(", ");
+  $("productSizes").value = sizes.join(", ");
   $("productFormTitle").textContent = "تعديل المنتج";
   $("saveProductBtn").textContent = "حفظ التعديلات";
   $("cancelEditBtn").classList.remove("hidden");
-
-  window.scrollTo({top:0,behavior:"smooth"});
+  updatePreview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function resetProductForm(){
+function resetProductForm() {
   editingProductId = null;
-
   $("productName").value = "";
+  $("productDescription").value = "";
   $("productPrice").value = "";
+  $("productDiscountPrice").value = "";
   $("productStock").value = "";
   $("productCategory").value = "";
+  $("productBrand").value = "";
+  $("productSku").value = "";
   $("productImage").value = "";
-
+  $("productColors").value = "";
+  $("productSizes").value = "";
   $("productFormTitle").textContent = "إضافة منتج جديد";
   $("saveProductBtn").textContent = "إضافة المنتج";
   $("cancelEditBtn").classList.add("hidden");
+  clearMessage("productMessage");
+  updatePreview();
 }
 
 $("cancelEditBtn").onclick = resetProductForm;
 
-// تفعيل أو إيقاف منتج
-async function toggleProduct(id){
+async function toggleProduct(id) {
   const p = productsCache.find(x => x.id === id);
-  if(!p) return;
-
-  try{
+  if (!p) return;
+  try {
     await db.collection("products").doc(id).update({
-      active:p.active === false,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      active: p.active === false,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-
     await loadProducts();
-  }catch(error){
-    alert("تعذر تغيير الحالة: "+error.message);
+  } catch (error) {
+    alert("تعذر تغيير الحالة: " + error.message);
   }
 }
 
-// حذف منتج
-async function deleteProduct(id){
+async function deleteProduct(id) {
   const p = productsCache.find(x => x.id === id);
-  if(!p) return;
-
-  if(!confirm("هل تريد حذف المنتج "+p.name+" نهائياً؟")) return;
-
-  try{
+  if (!p) return;
+  if (!confirm("هل تريد حذف المنتج " + (p.name || "") + " نهائياً؟")) return;
+  try {
     await db.collection("products").doc(id).delete();
+    if (editingProductId === id) resetProductForm();
     await loadProducts();
-    message("productMessage","تم حذف المنتج");
-  }catch(error){
-    message("productMessage","تعذر الحذف: "+error.message,"error");
+    message("productMessage", "تم حذف المنتج");
+  } catch (error) {
+    message("productMessage", "تعذر الحذف: " + error.message, "error");
   }
 }
 
-// تحميل الطلبات والتجار والعملاء
-async function loadCollection(collection,element){
+function updatePreview() {
+  const name = $("productName").value.trim() || "معاينة المنتج";
+  const description = $("productDescription").value.trim();
+  const regular = toNumber($("productPrice").value);
+  const discount = toNumber($("productDiscountPrice").value);
+  const stock = toNumber($("productStock").value);
+  const category = $("productCategory").value;
+  const brand = $("productBrand").value.trim();
+  const sku = $("productSku").value.trim();
+  const image = $("productImage").value.trim();
+  const selling = discount !== null && discount > 0 ? discount : (regular !== null ? regular : 0);
+
+  $("previewName").textContent = name;
+  $("previewPrice").textContent = "السعر: " + selling + " جنيه";
+  $("previewDescription").textContent = description || "لا يوجد وصف بعد.";
+  $("previewMeta").textContent =
+    "القسم: " + (category || "غير محدد") +
+    " | البراند: " + (brand || "غير محدد") +
+    " | المخزون: " + (stock === null ? 0 : stock) +
+    (sku ? " | SKU: " + sku : "");
+
+  const tags = $("previewTags");
+  tags.innerHTML = "";
+  parseList($("productColors").value).concat(parseList($("productSizes").value)).forEach(text => {
+    const span = document.createElement("span");
+    span.className = "tag";
+    span.textContent = text;
+    tags.appendChild(span);
+  });
+
+  const img = $("previewImage");
+  img.onerror = () => { img.src = PLACEHOLDER_IMAGE; };
+  img.src = image && isHttpsUrl(image) ? image : PLACEHOLDER_IMAGE;
+}
+
+["productName", "productDescription", "productPrice", "productDiscountPrice", "productStock", "productCategory", "productBrand", "productSku", "productImage", "productColors", "productSizes"].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener("input", updatePreview);
+  el.addEventListener("change", updatePreview);
+});
+
+async function loadCollection(collection, element) {
   const snap = await db.collection(collection).get();
-  const target = $(element);
-
+  const target = resolveElement(element);
+  if (!target) return;
   target.innerHTML = "";
-
-  if(snap.empty){
+  if (snap.empty) {
     target.textContent = "لا توجد بيانات حتى الآن";
     return;
   }
-
   snap.forEach(doc => {
     const data = doc.data();
     const row = document.createElement("p");
-
-    row.textContent =
-      data.name || data.email || data.id || doc.id;
-
+    row.textContent = data.name || data.email || data.id || doc.id;
     target.appendChild(row);
   });
 }
 
-// التنقل بين الصفحات
 document.querySelectorAll("nav button").forEach(button => {
   button.onclick = () => {
-    ["products","categories","orders","stores","customers"]
-      .forEach(page => {
-        $(page+"Page").classList.add("hidden");
-      });
-
-    $(button.dataset.page+"Page").classList.remove("hidden");
+    PAGES.forEach(page => {
+      const el = resolveElement(page + "Page");
+      if (el) el.classList.add("hidden");
+    });
+    const active = resolveElement(button.dataset.page + "Page");
+    if (active) active.classList.remove("hidden");
   };
 });
 
 $("refreshProducts").onclick = async () => {
-  try{
-    await Promise.all([loadProducts(),loadCategories()]);
-    message("productMessage","تم تحديث البيانات");
-  }catch(error){
-    message("productMessage",error.message,"error");
+  try {
+    await Promise.all([loadProducts(), loadCategories()]);
+    message("productMessage", "تم تحديث البيانات");
+  } catch (error) {
+    message("productMessage", error.message, "error");
   }
 };
-</script>
 
-</body>
-</html>
+updatePreview();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
