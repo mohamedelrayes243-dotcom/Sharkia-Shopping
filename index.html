@@ -239,7 +239,7 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
 <script>
 "use strict";
 
-/* معرض صور محسّن: انتقال تلقائي، مؤثر سينمائي، وسحب باللمس */
+/* معرض الصور */
 let heroGalleryIndex=0,heroGalleryTimer=null,heroGalleryPauseUntil=0;
 let heroGalleryTouchStartX=0,heroGalleryTouchStartY=0,heroGalleryPointerDown=false;
 let heroGallerySlides=[];
@@ -332,7 +332,7 @@ function initHeroGallery(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initHeroGallery);
 else initHeroGallery();
 
-/* إعداد Firebase - لم يتم تغيير بيانات المشروع */
+/* إعداد Firebase والأقسام */
 const firebaseConfig={
  apiKey:"AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",
  authDomain:"sharkia-shopping.firebaseapp.com",
@@ -348,7 +348,6 @@ const db=firebase.firestore(),auth=firebase.auth();
 const DEFAULT_AVATAR="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/1797798220752.png";
 const ALL_LABEL="الكل";
 
-/* الأقسام الرئيسية الجديدة */
 const DEFAULT_CATEGORIES=[
  ["الموبايلات والهواتف","📱"],
  ["الكمبيوتر واللابتوب","💻"],
@@ -385,7 +384,7 @@ const CAT_ICONS={
 };
 DEFAULT_CATEGORIES.forEach(c=>CAT_ICONS[c[0]]=c[1]);
 
-let categories=[[ALL_LABEL,"🛍️"]];
+let categories=[[ALL_LABEL,"🛍️"],...DEFAULT_CATEGORIES];
 let products=[];
 let cart=readJSON("ss_cart",[]);
 let favs=readJSON("ss_favs",[]);
@@ -520,362 +519,367 @@ function toggleFav(id){
  favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
  save();
  render()
-}
-
-function openCart(){
+}function openCart(){
+ if(!cart.length){
+  modal("سلة التسوق",'<div class="empty">السلة فارغة حاليًا 🛒</div>');
+  return;
+ }
  let total=0;
- const rows=cart.map(x=>{
+ const lines=cart.map(x=>{
   const p=products.find(z=>z.id===x.id);
-  if(!p)return"";
+  if(!p)return "";
   total+=p.price*x.qty;
-  return`<div class="cartline">
-   <span>${thumb(p)} ${safeText(p.name)}<br><b>${money(p.price*x.qty)}</b></span>
-   <span class="qty"><button onclick="qty('${safeAttr(p.id)}',-1)">−</button> ${x.qty} <button onclick="qty('${safeAttr(p.id)}',1)">+</button></span>
-   <button onclick="removeCart('${safeAttr(p.id)}')">حذف</button>
-  </div>`
+  return `<div class="cartline">
+   <div>${thumb(p)} <b>${safeText(p.name)}</b><br><span class="muted">${money(p.price)}</span></div>
+   <div class="qty">
+    <button onclick="qty('${safeAttr(x.id)}',-1)">−</button>
+    ${x.qty}
+    <button onclick="qty('${safeAttr(x.id)}',1)">+</button>
+    <button onclick="removeCart('${safeAttr(x.id)}')">✕</button>
+   </div>
+  </div>`;
  }).join("");
 
- modal("سلة المشتريات",`${rows||'<div class="empty">السلة فارغة</div>'}<h3>الإجمالي: ${money(total)}</h3>${cart.length?'<button class="primary" onclick="checkout()">متابعة وإتمام الطلب</button>':""}`)
+ modal("سلة التسوق",`
+  ${lines}
+  <h3>الإجمالي: <span style="color:var(--green)">${money(total)}</span></h3>
+  <button class="primary wide" onclick="checkout()">إتمام الطلب</button>
+ `);
 }
-function qty(id,n){
+
+function qty(id,change){
  const x=cart.find(z=>z.id===id);
- if(x)x.qty+=n;
- cart=cart.filter(z=>z.qty>0);
+ if(!x)return;
+ x.qty+=change;
+ if(x.qty<=0)cart=cart.filter(z=>z.id!==id);
  save();
- render();
- openCart()
+ openCart();
+ updateCounters();
 }
+
 function removeCart(id){
- cart=cart.filter(z=>z.id!==id);
+ cart=cart.filter(x=>x.id!==id);
  save();
- render();
- openCart()
+ openCart();
+ updateCounters();
 }
 
 function account(){
- if(currentUser){showProfile();return}
- showAuth("login")
+ if(currentUser)showProfile();
+ else showAuth();
 }
 
-function showAuth(mode="login",error=""){
- const signup=mode==="signup";
- modal(signup?"إنشاء حساب جديد":"تسجيل الدخول",`
-  ${error?`<div class="notice">${safeText(error)}</div>`:""}
-  <div class="tabs">
-   <button class="${!signup?"active":""}" onclick="showAuth('login')">تسجيل الدخول</button>
-   <button class="${signup?"active":""}" onclick="showAuth('signup')">حساب جديد</button>
-  </div>
-  <form onsubmit="emailAuth(event,'${signup?"signup":"login"}')">
-   ${signup?'<label>الاسم بالكامل</label><input class="field" name="name" required minlength="2" autocomplete="name"><label>رقم الهاتف</label><input class="field" name="phone" required minlength="8" autocomplete="tel">':""}
-   <label>البريد الإلكتروني</label>
-   <input class="field" type="email" name="email" required autocomplete="email">
-   <label>كلمة المرور</label>
-   <input class="field" type="password" name="password" required minlength="6" autocomplete="${signup?"new-password":"current-password"}">
-   <button class="primary wide" id="authSubmit">${signup?"إنشاء الحساب":"دخول"}</button>
-  </form>
+function showAuth(){
+ modal("تسجيل الدخول أو إنشاء حساب",`
+  <p class="muted">سجل دخولك لمتابعة طلباتك وإتمام الشراء.</p>
+  <label>البريد الإلكتروني</label>
+  <input class="field" id="authEmail" type="email" placeholder="example@email.com">
+  <label>كلمة المرور</label>
+  <input class="field" id="authPassword" type="password" placeholder="كلمة المرور">
+  <div id="authError" class="notice" style="display:none"></div>
+  <button class="primary wide" onclick="emailAuth('login')">تسجيل الدخول</button>
+  <button class="secondary wide" onclick="emailAuth('signup')">إنشاء حساب جديد</button>
   <button class="secondary wide" onclick="googleLogin()">الدخول باستخدام Google</button>
-  <button class="secondary wide" onclick="closeModal()">المتابعة كزائر</button>
-  <p class="muted">يمكنك تصفح المنتجات كزائر، لكن تأكيد الطلب يتطلب تسجيل الدخول.</p>
- `)
+ `);
 }
 
-async function emailAuth(e,mode){
- e.preventDefault();
- const f=new FormData(e.target);
- const email=String(f.get("email")||"").trim();
- const password=String(f.get("password")||"");
- const btn=E("authSubmit");
- btn.disabled=true;
- btn.textContent="جارٍ التنفيذ...";
-
+async function emailAuth(mode){
+ const email=E("authEmail").value.trim();
+ const password=E("authPassword").value;
+ if(!email||!password){
+  authError("اكتب البريد الإلكتروني وكلمة المرور.");
+  return;
+ }
+ if(password.length<6){
+  authError("كلمة المرور يجب ألا تقل عن 6 أحرف.");
+  return;
+ }
  try{
-  let result;
   if(mode==="signup"){
-   result=await auth.createUserWithEmailAndPassword(email,password);
-   const name=String(f.get("name")||"").trim();
-   const phone=String(f.get("phone")||"").trim();
-   await result.user.updateProfile({displayName:name});
-   await db.collection("customers").doc(result.user.uid).set({
-    name,email,phone,photoURL:result.user.photoURL||DEFAULT_AVATAR,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true})
+   await auth.createUserWithEmailAndPassword(email,password);
   }else{
-   result=await auth.signInWithEmailAndPassword(email,password);
-   await ensureCustomer(result.user)
+   await auth.signInWithEmailAndPassword(email,password);
   }
-
   closeModal();
-  if(pendingCheckout){
-   pendingCheckout=false;
-   checkout()
-  }else showProfile()
-
  }catch(err){
-  console.error(err);
-  showAuth(mode,authError(err))
+  authError(err.message||"حدث خطأ أثناء تسجيل الدخول.");
  }
 }
 
-function authError(e){
- const m={
-  "auth/email-already-in-use":"البريد الإلكتروني مسجل بالفعل.",
-  "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
-  "auth/weak-password":"كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.",
-  "auth/user-not-found":"لا يوجد حساب بهذا البريد.",
-  "auth/wrong-password":"كلمة المرور غير صحيحة.",
-  "auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-  "auth/popup-closed-by-user":"تم إغلاق نافذة Google قبل إكمال الدخول.",
-  "auth/unauthorized-domain":"الدومين غير مسموح به في Firebase."
- };
- return m[e.code]||("تعذر إتمام العملية: "+(e.message||e.code||"خطأ غير معروف"))
+function authError(message){
+ const box=E("authError");
+ if(box){
+  box.textContent=message;
+  box.style.display="block";
+ }
 }
 
 async function ensureCustomer(user){
  if(!user)return;
- await db.collection("customers").doc(user.uid).set({
-  name:user.displayName||"",
-  email:user.email||"",
-  photoURL:user.photoURL||DEFAULT_AVATAR,
-  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
- },{merge:true})
+ const ref=db.collection("customers").doc(user.uid);
+ const snap=await ref.get();
+ if(!snap.exists){
+  await ref.set({
+   uid:user.uid,
+   name:user.displayName||"",
+   email:user.email||"",
+   phone:"",
+   address:"",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }
 }
 
 async function googleLogin(){
  try{
   const provider=new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:"select_account"});
-  const r=await auth.signInWithPopup(provider);
-  await ensureCustomer(r.user);
+  await auth.signInWithPopup(provider);
   closeModal();
-
-  if(pendingCheckout){
-   pendingCheckout=false;
-   checkout()
-  }else showProfile()
-
- }catch(e){
-  console.error(e);
-  showAuth("login",authError(e))
+ }catch(err){
+  authError(err.message||"تعذر تسجيل الدخول باستخدام Google.");
  }
 }
 
-function showProfile(){
- if(!currentUser){showAuth();return}
- const u=currentUser;
- const avatar=u.photoURL||DEFAULT_AVATAR;
-
- modal("حسابي",`
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-   <img src="${safeText(avatar)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #e4ece7;padding:2px">
-   <div><b>${safeText(u.displayName||"عميل Sharkia Shopping")}</b><div class="muted">${safeText(u.email||"")}</div></div>
-  </div>
-  <div class="tabs">
-   <button class="active" onclick="showProfile()">الملف الشخصي</button>
-   <button onclick="orders()">طلباتي</button>
-   <button onclick="openInbox()">الرسائل</button>
-   <button onclick="openNotifications()">الإشعارات</button>
-  </div>
-  <p class="muted">رقم الحساب: ${safeText(u.uid)}</p>
-  <button class="secondary wide" onclick="editProfile()">تعديل بياناتي</button>
-  <button class="primary wide" onclick="signOutUser()">تسجيل الخروج</button>
- `)
+async function showProfile(){
+ if(!currentUser)return showAuth();
+ try{
+  const snap=await db.collection("customers").doc(currentUser.uid).get();
+  const d=snap.exists?snap.data():{};
+  modal("حسابي",`
+   <p><b>البريد الإلكتروني:</b><br>${safeText(currentUser.email||"")}</p>
+   <label>الاسم</label>
+   <input class="field" id="profileName" value="${safeText(d.name||currentUser.displayName||"")}">
+   <label>رقم الهاتف</label>
+   <input class="field" id="profilePhone" type="tel" value="${safeText(d.phone||"")}">
+   <label>العنوان بالتفصيل</label>
+   <textarea class="field" id="profileAddress" rows="3">${safeText(d.address||"")}</textarea>
+   <button class="primary wide" onclick="saveProfile()">حفظ البيانات</button>
+   <button class="secondary wide" onclick="orders()">طلباتي</button>
+   <button class="secondary wide" onclick="openInbox()">رسائلي</button>
+   <button class="secondary wide" onclick="signOutUser()">تسجيل الخروج</button>
+  `);
+ }catch(err){
+  modal("حسابي",`<div class="notice">تعذر تحميل بيانات الحساب: ${safeText(err.message)}</div>`);
+ }
 }
 
 function editProfile(){
- if(!currentUser)return;
- db.collection("customers").doc(currentUser.uid).get().then(s=>{
-  const d=s.exists?s.data():{};
-  modal("تعديل بياناتي",`
-   <form onsubmit="saveProfile(event)">
-    <label>الاسم</label>
-    <input class="field" name="name" required value="${safeText(d.name||currentUser.displayName||"")}">
-    <label>رقم الهاتف</label>
-    <input class="field" name="phone" required minlength="8" value="${safeText(d.phone||"")}">
-    <button class="primary">حفظ البيانات</button>
-   </form>`)
- })
+ showProfile();
 }
 
-async function saveProfile(e){
- e.preventDefault();
- const f=new FormData(e.target);
- const name=String(f.get("name")||"").trim();
- const phone=String(f.get("phone")||"").trim();
-
+async function saveProfile(){
+ if(!currentUser)return showAuth();
+ const name=E("profileName").value.trim();
+ const phone=E("profilePhone").value.trim();
+ const address=E("profileAddress").value.trim();
  try{
-  await currentUser.updateProfile({displayName:name});
   await db.collection("customers").doc(currentUser.uid).set({
-   name,phone,email:currentUser.email,
-   photoURL:currentUser.photoURL||DEFAULT_AVATAR
+   uid:currentUser.uid,
+   name,
+   email:currentUser.email||"",
+   phone,
+   address,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
-
-  modal("تم الحفظ",'<p>تم تحديث بيانات حسابك.</p><button class="primary" onclick="showProfile()">حسنًا</button>')
- }catch(err){alert(authError(err))}
+  modal("تم الحفظ",'<div class="notice">تم حفظ بيانات حسابك بنجاح.</div><button class="primary wide" onclick="showProfile()">رجوع للحساب</button>');
+ }catch(err){
+  alert("تعذر حفظ البيانات: "+err.message);
+ }
 }
 
 async function signOutUser(){
  try{
   await auth.signOut();
   closeModal();
-  alert("تم تسجيل الخروج.")
- }catch(e){alert(authError(e))}
+ }catch(err){
+  alert("تعذر تسجيل الخروج: "+err.message);
+ }
 }
 
 auth.onAuthStateChanged(async user=>{
- currentUser=user;
+ currentUser=user||null;
  authReady=true;
- E("accountLabel").textContent=user?(user.displayName||"حسابي"):"حسابي";
-
+ E("accountLabel").textContent=user?"حسابي":"حسابي";
  if(user){
-  ensureCustomer(user).catch(console.warn);
-  watchCustomerInbox()
+  try{await ensureCustomer(user)}catch(err){console.error("Customer profile:",err)}
+  watchCustomerInbox();
  }else{
-  if(messageUnsub)messageUnsub();
-  if(noticeUnsub)noticeUnsub();
-  messageUnsub=noticeUnsub=null
+  if(messageUnsub){messageUnsub();messageUnsub=null}
+  if(noticeUnsub){noticeUnsub();noticeUnsub=null}
  }
- finishSplashIfReady()
+ updateCounters();
+ finishSplashIfReady();
+ if(pendingCheckout&&user){
+  pendingCheckout=false;
+  checkout();
+ }
 });
 
-function checkout(){
- if(!cart.length){alert("السلة فارغة");return}
-
+async function checkout(){
+ if(!cart.length){
+  modal("إتمام الطلب",'<div class="empty">السلة فارغة.</div>');
+  return;
+ }
  if(!currentUser){
   pendingCheckout=true;
-  showAuth("login","سجّل الدخول أو أنشئ حساباً أولاً، وستعود لإتمام طلبك والسلة محفوظة.");
-  return
+  showAuth();
+  return;
  }
+ try{
+  const snap=await db.collection("customers").doc(currentUser.uid).get();
+  const d=snap.exists?snap.data():{};
+  const total=cart.reduce((sum,x)=>{
+   const p=products.find(z=>z.id===x.id);
+   return sum+(p?p.price*x.qty:0);
+  },0);
 
- const cached=readJSON("ss_customer",{});
- modal("بيانات التوصيل",`
-  <form id="checkoutForm" onsubmit="placeOrder(event)">
-   <label>الاسم بالكامل</label>
-   <input class="field" name="name" required minlength="2" value="${safeText(currentUser.displayName||cached.name||"")}">
+  modal("تأكيد بيانات الطلب",`
+   <p class="muted">راجع بيانات التوصيل قبل تأكيد الطلب.</p>
+   <label>الاسم</label>
+   <input class="field" id="orderName" value="${safeText(d.name||currentUser.displayName||"")}">
    <label>رقم الهاتف</label>
-   <input class="field" name="phone" required minlength="8" value="${safeText(cached.phone||"")}">
-   <label>المحافظة / المركز</label>
-   <input class="field" name="city" required>
-   <label>العنوان بالتفصيل</label>
-   <textarea class="field" name="address" required minlength="5"></textarea>
-   <label>الدفع</label>
-   <select class="field" name="pay"><option value="الدفع عند الاستلام">الدفع عند الاستلام</option></select>
-   <button class="primary" id="submitOrder">تأكيد الطلب</button>
-  </form>`)
+   <input class="field" id="orderPhone" type="tel" value="${safeText(d.phone||"")}">
+   <label>عنوان التوصيل بالتفصيل</label>
+   <textarea class="field" id="orderAddress" rows="3">${safeText(d.address||"")}</textarea>
+   <label>ملاحظات إضافية (اختياري)</label>
+   <textarea class="field" id="orderNotes" rows="2" placeholder="أي تفاصيل إضافية للطلب"></textarea>
+   <div class="notice">إجمالي الطلب: <b>${money(total)}</b></div>
+   <button class="primary wide" onclick="placeOrder()">تأكيد وإرسال الطلب</button>
+  `);
+ }catch(err){
+  modal("إتمام الطلب",`<div class="notice">تعذر تحميل بياناتك: ${safeText(err.message)}</div>`);
+ }
 }
 
-async function placeOrder(e){
- e.preventDefault();
+async function placeOrder(){
+ if(!currentUser)return showAuth();
+ const name=E("orderName").value.trim();
+ const phone=E("orderPhone").value.trim();
+ const address=E("orderAddress").value.trim();
+ const notes=E("orderNotes").value.trim();
 
- if(!currentUser){
-  pendingCheckout=true;
-  showAuth("login");
-  return
+ if(!name||!phone||!address){
+  alert("من فضلك اكتب الاسم ورقم الهاتف والعنوان.");
+  return;
  }
- if(!cart.length){alert("السلة فارغة");return}
-
- const form=new FormData(e.target);
- const items=cart.map(x=>({id:String(x.id),qty:Number(x.qty)}));
- let total=0;
-
- for(const item of items){
-  const p=products.find(z=>z.id===item.id);
-  if(!p){
-   alert("أحد المنتجات لم يعد متاحاً. حدّث الصفحة وحاول مرة أخرى.");
-   return
-  }
-  if(!Number.isInteger(item.qty)||item.qty<1||item.qty>50){
-   alert("كمية أحد المنتجات غير صحيحة.");
-   return
-  }
-  total+=p.price*item.qty
+ if(!cart.length){
+  closeModal();
+  return;
  }
 
- if(total<=0){alert("إجمالي الطلب غير صحيح.");return}
+ const orderItems=cart.map(x=>{
+  const p=products.find(z=>z.id===x.id);
+  if(!p)return null;
+  return{
+   productId:p.id,
+   name:p.name,
+   price:p.price,
+   quantity:x.qty,
+   qty:x.qty,
+   imageUrl:p.imageUrl||"",
+   category:p.cat||""
+  };
+ }).filter(Boolean);
 
- const order={
-  code:"SH"+Date.now(),
-  userId:currentUser.uid,
-  customerEmail:currentUser.email||"",
-  name:String(form.get("name")||"").trim(),
-  phone:String(form.get("phone")||"").trim(),
-  city:String(form.get("city")||"").trim(),
-  address:String(form.get("address")||"").trim(),
-  pay:String(form.get("pay")||"الدفع عند الاستلام"),
-  total,items,
-  date:new Date().toLocaleString("ar-EG"),
-  status:"pending",
-  createdAt:firebase.firestore.FieldValue.serverTimestamp()
- };
-
- const submit=E("submitOrder");
- if(submit){
-  submit.disabled=true;
-  submit.textContent="جاري إرسال الطلب..."
+ if(!orderItems.length){
+  alert("لا توجد منتجات صالحة في السلة.");
+  return;
  }
+
+ const total=orderItems.reduce((sum,x)=>sum+x.price*x.quantity,0);
+ const button=document.querySelector("#mb .primary");
+ if(button){button.disabled=true;button.textContent="جارٍ إرسال الطلب...";}
 
  try{
-  await db.collection("orders").add(order);
   await db.collection("customers").doc(currentUser.uid).set({
-   name:order.name,phone:order.phone,email:order.customerEmail,
-   photoURL:currentUser.photoURL||DEFAULT_AVATAR
+   uid:currentUser.uid,name,email:currentUser.email||"",phone,address,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
+
+  const orderRef=db.collection("orders").doc();
+  await orderRef.set({
+   orderId:orderRef.id,
+   customerId:currentUser.uid,
+   userId:currentUser.uid,
+   uid:currentUser.uid,
+   customerName:name,
+   name,
+   customerEmail:currentUser.email||"",
+   email:currentUser.email||"",
+   phone,
+   address,
+   notes,
+   items:orderItems,
+   products:orderItems,
+   total,
+   totalPrice:total,
+   status:"جديد",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
 
   cart=[];
   save();
-  render();
-
-  modal("تم استلام طلبك بنجاح",`
-   <p>رقم الطلب: <b>${safeText(order.code)}</b></p>
-   <p>الإجمالي: <b>${money(order.total)}</b></p>
-   <p>تم إرسال طلبك إلى المتجر بنجاح.</p>
-   <button class="primary" onclick="closeModal()">حسنًا</button>`)
-
- }catch(error){
-  console.error("Order error:",error);
-  if(submit){
-   submit.disabled=false;
-   submit.textContent="إعادة المحاولة"
-  }
-  alert("تعذر إرسال الطلب. قد تحتاج قواعد Firestore إلى التحديث: "+(error.message||"خطأ غير معروف"))
+  updateCounters();
+  modal("تم إرسال طلبك بنجاح 🎉",`
+   <div class="notice">تم استلام طلبك بنجاح. رقم الطلب:</div>
+   <h3 style="text-align:center;color:var(--green)">${safeText(orderRef.id)}</h3>
+   <p style="text-align:center">سنقوم بالتواصل معك لتأكيد الطلب.</p>
+   <button class="primary wide" onclick="orders()">متابعة طلباتي</button>
+  `);
+ }catch(err){
+  alert("تعذر إرسال الطلب: "+err.message);
+  if(button){button.disabled=false;button.textContent="تأكيد وإرسال الطلب";}
  }
 }
 
 function openFavorites(){
- const a=products.filter(p=>favs.includes(p.id));
- modal("قائمة المفضلة",a.map(p=>`
-  <div class="cartline">${thumb(p)} ${safeText(p.name)} — ${money(p.price)}
-   <button onclick="add('${safeAttr(p.id)}')">أضف للسلة</button>
-  </div>`).join("")||'<div class="empty">لم تضف منتجات للمفضلة بعد.</div>')
+ const arr=products.filter(p=>favs.includes(p.id));
+ modal("المنتجات المفضلة",arr.length?arr.map(p=>`
+  <div class="cartline">
+   <div>${thumb(p)} <b>${safeText(p.name)}</b><br><span class="price">${money(p.price)}</span></div>
+   <button onclick="toggleFav('${safeAttr(p.id)}');openFavorites()">إزالة</button>
+  </div>
+ `).join(""):'<div class="empty">لم تضف منتجات للمفضلة بعد ♡</div>');
 }
 
 async function orders(){
  if(!currentUser){
-  modal("طلباتي",'<p>سجّل الدخول لعرض طلباتك من أي جهاز.</p><button class="primary" onclick="showAuth()">تسجيل الدخول</button>');
-  return
+  showAuth();
+  return;
  }
-
- modal("طلباتي",'<p class="muted">جارٍ تحميل طلباتك...</p>');
-
+ modal("طلباتي",'<div class="empty">جارٍ تحميل الطلبات...</div>');
  try{
-  const snap=await db.collection("orders").where("userId","==",currentUser.uid).get();
-  const arr=[];
-  snap.forEach(d=>arr.push(d.data()));
-  arr.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-
-  modal("طلباتي",arr.map(o=>`
-   <div class="cartline">
-    <span><b>${safeText(o.code)}</b><br>${safeText(o.date||"")}<br><span class="status">${safeText(orderStatus(o.status))}</span></span>
-    <b>${money(o.total)}</b>
-   </div>`).join("")||'<div class="empty">لا توجد طلبات مرتبطة بحسابك حتى الآن.</div>')
-
- }catch(e){
-  console.error(e);
-  modal("طلباتي",'<div class="notice">تعذر تحميل الطلبات. تأكد من تحديث قواعد Firestore للسماح للعميل بقراءة طلباته.</div>')
+  let snap;
+  try{
+   snap=await db.collection("orders").where("customerId","==",currentUser.uid).get();
+  }catch(_){
+   snap=await db.collection("orders").where("userId","==",currentUser.uid).get();
+  }
+  if(snap.empty){
+   modal("طلباتي",'<div class="empty">لا توجد طلبات حتى الآن.</div>');
+   return;
+  }
+  const list=snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+  list.sort((a,b)=>{
+   const ta=a.createdAt?.toMillis?.()||0;
+   const tb=b.createdAt?.toMillis?.()||0;
+   return tb-ta;
+  });
+  modal("طلباتي",list.map(o=>`
+   <div class="card" style="margin-bottom:12px">
+    <b>طلب رقم: ${safeText(o.orderId||o.id)}</b>
+    <p>الإجمالي: <strong style="color:var(--green)">${money(o.total??o.totalPrice)}</strong></p>
+    <p>الحالة: <span class="status">${safeText(o.status||"قيد المراجعة")}</span></p>
+    <div class="muted">${(o.items||o.products||[]).map(x=>safeText(x.name)+" × "+Number(x.quantity||x.qty||1)).join("<br>")}</div>
+   </div>
+  `).join(""));
+ }catch(err){
+  modal("طلباتي",`<div class="notice">تعذر تحميل الطلبات: ${safeText(err.message)}</div>`);
  }
 }
 
-function orderStatus(s){
- return({pending:"قيد المراجعة",confirmed:"تم التأكيد",preparing:"جارٍ التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"})[s]||"قيد المراجعة"
+function orderStatus(status){
+ return status||"قيد المراجعة";
 }
 
 function watchCustomerInbox(){
@@ -883,147 +887,145 @@ function watchCustomerInbox(){
  if(messageUnsub)messageUnsub();
  if(noticeUnsub)noticeUnsub();
 
- messageUnsub=db.collection("messages").where("userId","==",currentUser.uid).onSnapshot(()=>{},e=>console.warn("messages listener",e));
- noticeUnsub=db.collection("notifications").where("userId","==",currentUser.uid).onSnapshot(()=>{},e=>console.warn("notifications listener",e))
+ messageUnsub=db.collection("messages")
+  .where("customerId","==",currentUser.uid)
+  .onSnapshot(()=>{},err=>console.warn("Messages listener:",err));
+
+ noticeUnsub=db.collection("notifications")
+  .where("customerId","==",currentUser.uid)
+  .onSnapshot(()=>{},err=>console.warn("Notifications listener:",err));
 }
 
 async function openInbox(){
- if(!currentUser){showAuth();return}
-
- modal("رسائل المتجر",'<p>جارٍ تحميل الرسائل...</p>');
-
+ if(!currentUser)return showAuth();
+ modal("رسائلي",'<div class="empty">جارٍ تحميل الرسائل...</div>');
  try{
-  const s=await db.collection("messages").where("userId","==",currentUser.uid).get();
-  const a=[];
-  s.forEach(d=>a.push({id:d.id,...d.data()}));
-  a.sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
-
-  modal("رسائل المتجر",a.map(m=>`
-   <div class="card" style="margin:8px 0">
-    <b>${safeText(m.title||"رسالة من المتجر")}</b>
-    <p>${safeText(m.body||"")}</p>
-    <small class="muted">${safeText(m.date||"")}</small>
-    ${m.read?"":`<button class="secondary wide" onclick="markRead('messages','${safeAttr(m.id)}')">تحديد كمقروءة</button>`}
-   </div>`).join("")||'<div class="empty">لا توجد رسائل حالياً.</div>')
-
- }catch(e){
-  modal("رسائل المتجر",'<div class="notice">تعذر تحميل الرسائل. ستعمل بعد إضافة قواعد الرسائل في Firestore وربط لوحة الإدارة.</div>')
+  const snap=await db.collection("messages")
+   .where("customerId","==",currentUser.uid).get();
+  if(snap.empty){
+   modal("رسائلي",'<div class="empty">لا توجد رسائل حاليًا.</div>');
+   return;
+  }
+  const list=snap.docs.map(d=>({id:d.id,...d.data()}));
+  list.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  modal("رسائلي",list.map(m=>`
+   <div class="card" style="margin-bottom:10px">
+    <b>${safeText(m.title||m.subject||"رسالة من المتجر")}</b>
+    <p>${safeText(m.message||m.text||m.body||"")}</p>
+    <span class="muted">${safeText(m.createdAt?.toDate?.().toLocaleString("ar-EG")||"")}</span>
+   </div>
+  `).join(""));
+ }catch(err){
+  modal("رسائلي",`<div class="notice">تعذر تحميل الرسائل: ${safeText(err.message)}</div>`);
  }
 }
 
 async function openNotifications(){
- if(!currentUser){showAuth();return}
-
- modal("إشعاراتي",'<p>جارٍ تحميل الإشعارات...</p>');
-
+ if(!currentUser)return showAuth();
+ modal("الإشعارات",'<div class="empty">جارٍ تحميل الإشعارات...</div>');
  try{
-  const s=await db.collection("notifications").where("userId","==",currentUser.uid).get();
-  const a=[];
-  s.forEach(d=>a.push({id:d.id,...d.data()}));
-  a.sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
-
-  modal("إشعاراتي",a.map(n=>`
-   <div class="card" style="margin:8px 0">
-    <b>${safeText(n.title||"إشعار من المتجر")}</b>
-    <p>${safeText(n.body||"")}</p>
-    ${n.read?"":`<button class="secondary wide" onclick="markRead('notifications','${safeAttr(n.id)}')">تحديد كمقروءة</button>`}
-   </div>`).join("")||'<div class="empty">لا توجد إشعارات حالياً.</div>')
-
- }catch(e){
-  modal("إشعاراتي",'<div class="notice">تعذر تحميل الإشعارات. تأكد من إعداد قواعد Firestore.</div>')
+  const snap=await db.collection("notifications")
+   .where("customerId","==",currentUser.uid).get();
+  if(snap.empty){
+   modal("الإشعارات",'<div class="empty">لا توجد إشعارات.</div>');
+   return;
+  }
+  modal("الإشعارات",snap.docs.map(d=>{
+   const n=d.data();
+   return `<div class="card" style="margin-bottom:10px">
+    <b>${safeText(n.title||"إشعار")}</b>
+    <p>${safeText(n.message||n.body||"")}</p>
+    <button class="secondary" onclick="markRead('${safeAttr(d.id)}')">تحديد كمقروء</button>
+   </div>`;
+  }).join(""));
+ }catch(err){
+  modal("الإشعارات",`<div class="notice">تعذر تحميل الإشعارات: ${safeText(err.message)}</div>`);
  }
 }
 
-async function markRead(collection,id){
+async function markRead(id){
  try{
-  await db.collection(collection).doc(id).update({read:true});
-  if(collection==="messages")openInbox();
-  else openNotifications()
- }catch(e){
-  alert("تعذر تحديث الحالة: "+e.message)
+  await db.collection("notifications").doc(id).set({
+   read:true,
+   isRead:true,
+   readAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  openNotifications();
+ }catch(err){
+  alert("تعذر تحديث الإشعار: "+err.message);
  }
 }
 
 function admin(){
- modal("لوحة إدارة المنتجات",`
-  <p>إدارة المنتجات والأقسام والطلبات من لوحة الإدارة الرئيسية.</p>
-  <a class="primary" href="admin.html" style="display:inline-block;text-decoration:none;text-align:center">فتح لوحة الإدارة</a>`)
+ window.open("admin.html","_blank");
 }
 
-/* تحميل الأقسام والمنتجات من Firebase */
+/* تحميل المنتجات والأقسام من Firebase */
+function normalizeCategoryName(value,catNames){
+ const v=String(value||"").trim();
+ if(!v)return "";
+ return catNames[v]||v;
+}
+
 async function loadStorefront(){
- try{
-  const [prodSnap,catSnap]=await Promise.all([
-   db.collection("products").where("active","==",true).get(),
-   db.collection("categories").where("active","==",true).get()
-  ]);
+ storefrontError="";
+ categories=[[ALL_LABEL,"🛍️"],...DEFAULT_CATEGORIES];
+ const catNames={};
 
-  categories=[[ALL_LABEL,"🛍️"]];
-  const catNames={};
+ const categoryTask=db.collection("categories").get().then(snap=>{
   const seen=new Set([ALL_LABEL]);
-
-  /* الأقسام المسجلة في Firebase تظل موجودة */
-  catSnap.forEach(doc=>{
-   const c=mapCategory(doc);
-   if(c[0]){
-    categories.push(c);
-    seen.add(c[0]);
-    catNames[doc.id]=c[0]
+  snap.forEach(doc=>{
+   const raw=mapCategory(doc);
+   if(!raw[0])return;
+   catNames[doc.id]=raw[0];
+   if(!seen.has(raw[0])){
+    categories.push(raw);
+    seen.add(raw[0]);
    }
   });
+ }).catch(err=>{
+  console.warn("Categories load:",err);
+ });
 
-  /* إضافة الأقسام الجديدة دون تكرار الاسم */
-  DEFAULT_CATEGORIES.forEach(c=>{
-   if(!seen.has(c[0])){
-    categories.push(c);
-    seen.add(c[0])
-   }
-  });
+ const productTask=db.collection("products").get().then(snap=>{
+  products=snap.docs.map(mapProduct).filter(p=>p.name);
+ }).catch(err=>{
+  console.error("Products load:",err);
+  storefrontError="تعذر تحميل المنتجات. تأكد من اتصال الإنترنت وصلاحيات قاعدة البيانات.";
+ });
 
-  products=[];
-  prodSnap.forEach(doc=>{
-   const p=mapProduct(doc);
-   if(p.categoryId&&catNames[p.categoryId])p.cat=catNames[p.categoryId];
-   if(p.name)products.push(p)
-  });
+ await Promise.all([categoryTask,productTask]);
 
-  storefrontError="";
-  if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;
+ products=products.map(p=>{
+  const idName=catNames[p.categoryId]||"";
+  const raw=p.cat;
+  const resolved=normalizeCategoryName(raw,catNames);
+  return{
+   ...p,
+   cat:idName||resolved||"عام"
+  };
+ });
 
-  render();
-
-  if(products.length===0){
-   storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";
-   render()
-  }
-
- }catch(err){
-  console.error("Storefront error:",err);
-  products=[];
-  storefrontError="تعذر تحميل المنتجات حالياً. حاول إعادة المحاولة لاحقاً.";
-  categories=[[ALL_LABEL,"🛍️"]];
-  render()
- }
+ drawCats();
+ render();
 }
 
-loadStorefront();
-
-/* شاشة الاستقبال: 5 ثوانٍ */
 function finishSplashIfReady(){
- if(splashFinished||!splashElapsed||!authReady)return;
+ if(!splashElapsed||!authReady||splashFinished)return;
  splashFinished=true;
-
  const splash=E("splash");
  if(splash)splash.classList.add("hide");
-
- if(!currentUser)showAuth("login")
 }
 
-setTimeout(()=>{
+function finishSplashTimer(){
  splashElapsed=true;
- finishSplashIfReady()
-},5000);
+ finishSplashIfReady();
+}
 
+updateCounters();
+initHeroGallery();
+loadStorefront();
+setTimeout(finishSplashTimer,5000);
 </script>
 </body>
-</html>/* نهاية الجزء الأول - أكمل بالجزء الثاني مباشرة */
+</html>
