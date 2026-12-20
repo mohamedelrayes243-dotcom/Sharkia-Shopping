@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,9 +7,13 @@
 <title>Sharkia Shopping | الشرقية للتسوق</title>
 <style>
 :root{--green:#006b4f;--green2:#07845f;--dark:#064532;--pale:#e9f5ef;--ink:#17251f;--muted:#718078;--line:#e4ece7;--bg:#f4f7f5;--white:#fff;--shadow:0 5px 18px #173c2b12}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 
-/* شاشة الاستقبال المتحركة */
+/* شاشة الاستقبال */
 #splash{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#064532,#006b4f);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .35s ease,visibility .35s ease}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .splash-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
@@ -29,11 +32,20 @@ header{background:var(--green);color:white;position:sticky;top:0;z-index:8;box-s
 nav{background:#00583f;display:flex;gap:25px;overflow:auto;padding:12px max(18px,calc((100% - 1240px)/2));white-space:nowrap;scrollbar-width:none}
 nav a{color:#e9fff4;text-decoration:none;font-size:13px}
 .wrap{max-width:1280px;margin:22px auto;padding:0 18px}
+
+/* مربع الترحيب */
 .hero{background:radial-gradient(circle at 15% 20%,#ffffff20,transparent 28%),linear-gradient(115deg,#004b36,#078b61);border-radius:20px;color:white;display:grid;grid-template-columns:1.4fr .6fr;align-items:center;padding:32px 38px;min-height:245px;overflow:hidden;box-shadow:0 10px 28px #00583f22}
 .hero h1{font-size:clamp(25px,4vw,40px);margin:13px 0;line-height:1.4}
 .hero p{color:#e0f6e9;line-height:1.9;font-size:14px;max-width:600px}
 .logoHero{width:190px;height:150px;object-fit:contain;background:#fff;border-radius:18px;justify-self:center;border:3px solid #ffffff55;padding:5px}
 .cta{border:0;border-radius:10px;background:white;color:var(--green);font-weight:bold;padding:13px 22px;margin-top:8px}
+
+/* شريط صور المنتجات */
+.hero-gallery{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:9px 2px 13px;margin:12px 0 4px;scrollbar-width:thin;scrollbar-color:#bce8d0 transparent;-webkit-overflow-scrolling:touch}
+.hero-gallery img{flex:0 0 105px;width:105px;height:78px;object-fit:cover;border-radius:12px;border:2px solid #ffffffaa;background:#fff;box-shadow:0 3px 10px #003b2a30}
+.hero-gallery img:active{transform:scale(.97)}
+.gallery-label{font-size:11px;color:#e0f6e9;margin:4px 0 0}
+
 .tag{background:#dff3e7;color:#006b4f;border-radius:20px;padding:6px 11px;font-size:11px;display:inline-block;font-weight:bold}
 .section{display:flex;align-items:center;justify-content:space-between;margin:28px 0 15px;gap:10px}
 .section h2{font-size:20px;margin:0;position:relative;padding-right:12px}
@@ -48,9 +60,14 @@ nav a{color:#e9fff4;text-decoration:none;font-size:13px}
 .toolbar select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .card{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0;box-shadow:0 2px 8px #173c2b08}
-.pic{height:190px;background:linear-gradient(145deg,#eef8f1,#e2f1e8);border-radius:11px;display:grid;place-items:center;font-size:65px;position:relative;overflow:hidden;margin-bottom:12px}
+.pic{height:190px;background:linear-gradient(145deg,#eef8f1,#e2f1e8);border-radius:11px;display:grid;place-items:center;font-size:65px;position:relative;overflow:hidden;margin-bottom:8px}
 .pic img{width:100%;height:100%;object-fit:cover}
-.heart{position:absolute;top:9px;left:9px;border:0;background:white;border-radius:50%;width:35px;height:35px;color:#b44;font-size:19px}
+
+/* القلب أسفل صورة المنتج */
+.heart{display:block;margin:0 auto 10px;border:1px solid #f0d5dc;background:#fff5f7;border-radius:20px;min-width:48px;height:34px;padding:0 15px;color:#a64a60;font-size:21px;line-height:1}
+.heart.active{background:#ffe7ed;border-color:#ed9caf;color:#e00038}
+.heart:active{transform:scale(.94)}
+
 .card h3{font-size:14px;line-height:1.7;min-height:47px;margin:10px 0 7px}
 .price{font-size:19px;color:var(--green);font-weight:900}
 .old{font-size:11px;color:#9aa49e;text-decoration:line-through;margin-right:6px}
@@ -85,6 +102,7 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
 .tabs button{border:1px solid var(--line);background:#f7faf8;padding:9px 12px;border-radius:8px;color:var(--ink)}
 .tabs button.active{background:var(--pale);border-color:var(--green);color:var(--green);font-weight:bold}
 .status{font-size:11px;background:#e9f5ef;color:#006b4f;padding:4px 8px;border-radius:20px}
+
 @media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}}
 @media(max-width:700px){
  .head{flex-wrap:wrap;gap:9px;padding:10px}
@@ -99,6 +117,7 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
  .hero h1{font-size:25px}
  .hero p{font-size:13px}
  .logoHero{display:none}
+ .hero-gallery img{flex-basis:92px;width:92px;height:70px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .pic{height:145px;font-size:48px}
  .card{padding:9px}
@@ -153,6 +172,15 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
   <span class="tag">تسوق بثقة • اختيارات متنوعة</span>
   <h1>أهلاً بك في Sharkia Shopping</h1>
   <p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p>
+
+  <!-- صور المنتجات الأربع -->
+  <div class="hero-gallery" aria-label="صور منتجات المتجر">
+   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod1.jpg" alt="منتج من المتجر" loading="lazy">
+   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod2.jpg" alt="منتج من المتجر" loading="lazy">
+   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod3.jpg" alt="منتج من المتجر" loading="lazy">
+   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod4.jpg" alt="منتج من المتجر" loading="lazy">
+  </div>
+
   <button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button>
  </div>
  <img class="logoHero" src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/1797798220752.png" alt="شعار المتجر">
@@ -221,9 +249,7 @@ const firebaseConfig={
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore(),auth=firebase.auth();
 
-/* الصورة الرمزية الافتراضية الموحدة */
 const DEFAULT_AVATAR="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/1797798220752.png";
-
 const ALL_LABEL="الكل";
 const CAT_ICONS={
  "إلكترونيات":"📱","الاكترونيات":"📱","موبايلات":"📲","كمبيوتر":"💻",
@@ -323,8 +349,8 @@ function render(){
   <article class="card">
    <div class="pic">
     ${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}
-    <button class="heart" onclick="toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button>
    </div>
+   <button class="heart ${favs.includes(p.id)?"active":""}" aria-label="إضافة إلى المفضلة" onclick="toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button>
    <span class="tag">${safeText(p.cat||"عام")}</span>
    <h3>${safeText(p.name)}</h3>
    <div class="price">${money(p.price)} ${(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}</div>
@@ -680,7 +706,7 @@ async function loadStorefront(){
 }
 loadStorefront();
 
-/* شاشة الاستقبال: 5 ثوانٍ، ثم ننتظر تأكيد حالة تسجيل الدخول */
+/* شاشة الاستقبال: 5 ثوانٍ */
 function finishSplashIfReady(){
  if(splashFinished||!splashElapsed||!authReady)return;
  splashFinished=true;
