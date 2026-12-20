@@ -40,11 +40,38 @@ nav a{color:#e9fff4;text-decoration:none;font-size:13px}
 .logoHero{width:190px;height:150px;object-fit:contain;background:#fff;border-radius:18px;justify-self:center;border:3px solid #ffffff55;padding:5px}
 .cta{border:0;border-radius:10px;background:white;color:var(--green);font-weight:bold;padding:13px 22px;margin-top:8px}
 
-/* شريط صور المنتجات */
-.hero-gallery{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:9px 2px 13px;margin:12px 0 4px;scrollbar-width:thin;scrollbar-color:#bce8d0 transparent;-webkit-overflow-scrolling:touch}
-.hero-gallery img{flex:0 0 105px;width:105px;height:78px;object-fit:cover;border-radius:12px;border:2px solid #ffffffaa;background:#fff;box-shadow:0 3px 10px #003b2a30}
-.hero-gallery img:active{transform:scale(.97)}
-.gallery-label{font-size:11px;color:#e0f6e9;margin:4px 0 0}
+/* شريط صور المنتجات المتحرك */
+.hero-gallery{
+ width:100%;
+ overflow:hidden;
+ padding:10px 0;
+ margin:12px 0 4px;
+ direction:ltr;
+}
+.hero-track{
+ display:flex;
+ width:max-content;
+ gap:10px;
+ animation:galleryMove 18s linear infinite;
+ will-change:transform;
+}
+.hero-track img{
+ flex:0 0 105px;
+ width:105px;
+ height:78px;
+ object-fit:cover;
+ border-radius:12px;
+ border:2px solid #ffffffaa;
+ background:#fff;
+ box-shadow:0 3px 10px #003b2a30;
+}
+.hero-gallery:hover .hero-track{
+ animation-play-state:paused;
+}
+@keyframes galleryMove{
+ from{transform:translateX(0)}
+ to{transform:translateX(-50%)}
+}
 
 .tag{background:#dff3e7;color:#006b4f;border-radius:20px;padding:6px 11px;font-size:11px;display:inline-block;font-weight:bold}
 .section{display:flex;align-items:center;justify-content:space-between;margin:28px 0 15px;gap:10px}
@@ -117,7 +144,7 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
  .hero h1{font-size:25px}
  .hero p{font-size:13px}
  .logoHero{display:none}
- .hero-gallery img{flex-basis:92px;width:92px;height:70px}
+ .hero-track img{flex-basis:92px;width:92px;height:70px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .pic{height:145px;font-size:48px}
  .card{padding:9px}
@@ -173,12 +200,19 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
   <h1>أهلاً بك في Sharkia Shopping</h1>
   <p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p>
 
-  <!-- صور المنتجات الأربع -->
+  <!-- صور المنتجات المتحركة -->
   <div class="hero-gallery" aria-label="صور منتجات المتجر">
-   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod1.jpg" alt="منتج من المتجر" loading="lazy">
-   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod2.jpg" alt="منتج من المتجر" loading="lazy">
-   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod3.jpg" alt="منتج من المتجر" loading="lazy">
-   <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod4.jpg" alt="منتج من المتجر" loading="lazy">
+   <div class="hero-track">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod2.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod3.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod4.jpg" alt="منتج من المتجر">
+
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod2.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod3.jpg" alt="منتج من المتجر">
+    <img src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/prod4.jpg" alt="منتج من المتجر">
+   </div>
   </div>
 
   <button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button>
