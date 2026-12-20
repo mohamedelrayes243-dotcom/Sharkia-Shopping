@@ -80,6 +80,7 @@ const db=firebase.firestore(),auth=firebase.auth();
 const ALL_LABEL="الكل";
 const CAT_ICONS={"إلكترونيات":"📱","الاكترونيات":"📱","موبايلات":"📲","كمبيوتر":"💻","ملابس رجالي":"👔","ملابس حريمي":"👗","أحذية وحقائب":"👟","المنزل والمطبخ":"🏠","أجهزة كهربائية":"🔌","السوبر ماركت":"🛒","الصحة والجمال":"💄","العطور":"🌸","الأطفال والألعاب":"🧸","رياضة":"⚽","سيارات وإكسسوارات":"🚗","كتب ومستلزمات":"📚"};
 let categories=[[ALL_LABEL,"🛍️"]],products=[],cart=readJSON("ss_cart",[]),favs=readJSON("ss_favs",[]),filter=ALL_LABEL,storefrontError="",currentUser=null,pendingCheckout=false,messageUnsub=null,noticeUnsub=null;
+let authReady=false,splashElapsed=false,splashFinished=false;
 const E=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString("en-US")+" ج.م";
 function readJSON(k,f){try{const x=JSON.parse(localStorage.getItem(k)||"null");return x??f}catch(_){return f}}
 function numberValue(v){if(v===null||v===undefined||v==="")return null;const n=Number(v);return Number.isFinite(n)?n:null}
@@ -131,7 +132,7 @@ function showProfile(){if(!currentUser){showAuth();return}const u=currentUser;mo
 function editProfile(){if(!currentUser)return;db.collection("customers").doc(currentUser.uid).get().then(s=>{const d=s.exists?s.data():{};modal("تعديل بياناتي",`<form onsubmit="saveProfile(event)"><label>الاسم</label><input class="field" name="name" required value="${safeText(d.name||currentUser.displayName||"")}"><label>رقم الهاتف</label><input class="field" name="phone" required minlength="8" value="${safeText(d.phone||"")}"><button class="primary">حفظ البيانات</button></form>`)})}
 async function saveProfile(e){e.preventDefault();const f=new FormData(e.target),name=String(f.get("name")||"").trim(),phone=String(f.get("phone")||"").trim();try{await currentUser.updateProfile({displayName:name});await db.collection("customers").doc(currentUser.uid).set({name,phone,email:currentUser.email,photoURL:currentUser.photoURL||""},{merge:true});modal("تم الحفظ",'<p>تم تحديث بيانات حسابك.</p><button class="primary" onclick="showProfile()">حسنًا</button>')}catch(err){alert(authError(err))}}
 async function signOutUser(){try{await auth.signOut();closeModal();alert("تم تسجيل الخروج.")}catch(e){alert(authError(e))}}
-auth.onAuthStateChanged(async user=>{currentUser=user;E("accountLabel").textContent=user?(user.displayName||"حسابي"):"حسابي";if(user){ensureCustomer(user).catch(console.warn);watchCustomerInbox()}else{if(messageUnsub)messageUnsub();if(noticeUnsub)noticeUnsub();messageUnsub=noticeUnsub=null}});
+auth.onAuthStateChanged(async user=>{currentUser=user;authReady=true;E("accountLabel").textContent=user?(user.displayName||"حسابي"):"حسابي";if(user){ensureCustomer(user).catch(console.warn);watchCustomerInbox()}else{if(messageUnsub)messageUnsub();if(noticeUnsub)noticeUnsub();messageUnsub=noticeUnsub=null}finishSplashIfReady()});
 function checkout(){if(!cart.length){alert("السلة فارغة");return}if(!currentUser){pendingCheckout=true;showAuth("login","سجّل الدخول أو أنشئ حساباً أولاً، وستعود لإتمام طلبك والسلة محفوظة.");return}
 const cached=readJSON("ss_customer",{});modal("بيانات التوصيل",`<form id="checkoutForm" onsubmit="placeOrder(event)"><label>الاسم بالكامل</label><input class="field" name="name" required minlength="2" value="${safeText(currentUser.displayName||cached.name||"")}"><label>رقم الهاتف</label><input class="field" name="phone" required minlength="8" value="${safeText(cached.phone||"")}"><label>المحافظة / المركز</label><input class="field" name="city" required><label>العنوان بالتفصيل</label><textarea class="field" name="address" required minlength="5"></textarea><label>الدفع</label><select class="field" name="pay"><option value="الدفع عند الاستلام">الدفع عند الاستلام</option></select><button class="primary" id="submitOrder">تأكيد الطلب</button></form>`)}
 async function placeOrder(e){e.preventDefault();if(!currentUser){pendingCheckout=true;showAuth("login");return}if(!cart.length){alert("السلة فارغة");return}
@@ -152,14 +153,15 @@ function admin(){modal("لوحة إدارة المنتجات",'<p>إدارة ا�
 async function loadStorefront(){try{const [prodSnap,catSnap]=await Promise.all([db.collection("products").where("active","==",true).get(),db.collection("categories").where("active","==",true).get()]);categories=[[ALL_LABEL,"🛍️"]];const catNames={};catSnap.forEach(doc=>{const c=mapCategory(doc);if(c[0]){categories.push(c);catNames[doc.id]=c[0]}});products=[];prodSnap.forEach(doc=>{const p=mapProduct(doc);if(p.categoryId&&catNames[p.categoryId])p.cat=catNames[p.categoryId];if(p.name)products.push(p)});storefrontError="";if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;render();if(products.length===0){storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";render()}}catch(err){console.error("Storefront error:",err);products=[];storefrontError="تعذر تحميل المنتجات حالياً. حاول إعادة المحاولة لاحقاً.";categories=[[ALL_LABEL,"🛍️"]];render()}}
 loadStorefront();
 
-/* بعد 5 ثوانٍ: صفحة التسجيل/الدخول، أو المتجر مباشرةً إذا كان العميل مسجلاً */
-window.addEventListener("load",()=>{
+/* شاشة الاستقبال: يبدأ العداد فور تنفيذ الصفحة، وننتظر تأكيد حالة تسجيل الدخول */
+function finishSplashIfReady(){
+ if(splashFinished||!splashElapsed||!authReady)return;
+ splashFinished=true;
  const splash=E("splash");
- setTimeout(()=>{
-  splash.classList.add("hide");
-  if(!currentUser)showAuth("login");
- },5000);
-});
+ if(splash)splash.classList.add("hide");
+ if(!currentUser)showAuth("login");
+}
+setTimeout(()=>{splashElapsed=true;finishSplashIfReady()},5000);
 </script>
 </body>
 </html>
