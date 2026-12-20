@@ -614,6 +614,17 @@ function authError(message){
  }
 }
 
+/* تسجيل الدخول باستخدام Google - Redirect */
+async function googleLogin(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  await auth.signInWithRedirect(provider);
+ }catch(err){
+  console.error("Google redirect error:",err);
+  authError(err.message||"تعذر تسجيل الدخول باستخدام Google.");
+ }
+}
+
 async function ensureCustomer(user){
  if(!user)return;
  const ref=db.collection("customers").doc(user.uid);
@@ -627,16 +638,6 @@ async function ensureCustomer(user){
    address:"",
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
- }
-}
-
-async function googleLogin(){
- try{
-  const provider=new firebase.auth.GoogleAuthProvider();
-  await auth.signInWithPopup(provider);
-  closeModal();
- }catch(err){
-  authError(err.message||"تعذر تسجيل الدخول باستخدام Google.");
  }
 }
 
@@ -1026,6 +1027,18 @@ updateCounters();
 initHeroGallery();
 loadStorefront();
 setTimeout(finishSplashTimer,5000);
+
+/* استقبال نتيجة تسجيل Google بعد الرجوع من صفحة Google */
+auth.getRedirectResult().then(result=>{
+ if(result&&result.user){
+  closeModal();
+  console.log("Google login successful:",result.user.email);
+ }
+}).catch(err=>{
+ console.error("Google redirect result error:",err);
+ showAuth();
+ authError("تعذر تسجيل الدخول باستخدام Google: "+(err.message||"حدث خطأ غير معروف"));
+});
 </script>
 </body>
-</html>
+</html> 
