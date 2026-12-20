@@ -1,93 +1,53 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="ar" dir="rtl"&gt;
-&lt;head&gt;
-&lt;meta charset="UTF-8"&gt;&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
-&lt;meta name="theme-color" content="#006b4f"&gt;&lt;title&gt;Sharkia Shopping | الشرقية للتسوق&lt;/title&gt;
-&lt;style&gt;
-:root{--green:#006b4f;--green2:#07845f;--pale:#e9f5ef;--ink:#17251f;--muted:#718078;--line:#e4ece7;--bg:#f5f8f6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-header{background:var(--green);color:#fff;position:sticky;top:0;z-index:8;box-shadow:0 3px 14px #003b2a30}
-.head{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:9px;min-width:220px}.brand img{width:52px;height:42px;object-fit:cover;object-position:center;border-radius:8px;border:1px solid #ffffff55}.brand strong{font-size:19px;line-height:1.3}.brand small{display:block;color:#d5eee4;font-size:11px}
-.search{flex:1;display:flex;background:white;border-radius:10px;overflow:hidden;min-width:130px}.search input{border:0;outline:0;padding:13px;width:100%;color:#24342b}.search button{border:0;background:#e4f3ea;color:var(--green);padding:0 18px;font-weight:bold}
-.headbtn{border:1px solid #ffffff55;background:#ffffff16;color:white;border-radius:9px;padding:10px 12px;white-space:nowrap}
-nav{background:#00583f;display:flex;gap:20px;overflow:auto;padding:10px max(16px,calc((100% - 1208px)/2));white-space:nowrap}nav a{color:#e9fff4;text-decoration:none;font-size:13px}
-.wrap{max-width:1240px;margin:20px auto;padding:0 16px}.hero{background:linear-gradient(115deg,#00583f,#078b61);border-radius:18px;color:white;display:grid;grid-template-columns:1.4fr .6fr;align-items:center;padding:25px 30px;overflow:hidden;min-height:205px}.hero h1{font-size:clamp(23px,4vw,37px);margin:9px 0}.hero p{color:#e0f6e9;margin:0 0 17px}.hero .logoHero{width:170px;height:130px;object-fit:cover;border-radius:14px;border:3px solid #ffffff44;justify-self:center}.cta{border:0;border-radius:9px;background:white;color:var(--green);font-weight:bold;padding:12px 20px}.tag{background:#dff3e7;color:#006b4f;border-radius:20px;padding:5px 10px;font-size:11px;display:inline-block}
-.section{display:flex;align-items:center;justify-content:space-between;margin:24px 0 13px}.section h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:12px}
-.catgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.cat{background:white;border:1px solid var(--line);border-radius:12px;padding:13px 6px;text-align:center;color:var(--ink);transition:.15s}.cat span{display:block;font-size:27px;margin-bottom:7px}.cat b{font-size:12px}.cat.active,.cat:hover{border-color:var(--green2);background:var(--pale)}
-.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toolbar select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px;color:var(--ink)}
-layout{display:block}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:11px;position:relative;transition:.15s;min-width:0}.card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #1232}.pic{height:145px;background:linear-gradient(145deg,#eef8f1,#e2f1e8);border-radius:9px;display:grid;place-items:center;font-size:57px;position:relative}.heart{position:absolute;top:8px;left:8px;border:0;background:white;border-radius:50%;width:31px;height:31px;color:#b44;font-size:17px}.card h3{font-size:14px;line-height:1.5;min-height:40px;margin:10px 0 5px}.price{font-size:17px;color:var(--green);font-weight:900}.old{font-size:11px;color:#9aa49e;text-decoration:line-through;margin-right:6px}.rating{color:#d69b20;font-size:12px;margin:6px 0}.add{width:100%;border:0;background:var(--green);color:white;padding:10px;border-radius:8px;margin-top:8px}.add:hover{background:var(--green2)}
-.empty{background:white;border:1px dashed #cbd9d0;border-radius:12px;text-align:center;padding:30px;color:var(--muted);grid-column:1/-1}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}.feature{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;align-items:center;gap:12px}.feature i{font-style:normal;font-size:27px}.feature b{display:block;font-size:13px}.feature small{color:var(--muted)}
-footer{margin-top:35px;background:#073d2e;color:#dff4e8;padding:28px 16px;text-align:center}footer img{width:55px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:8px}
-.modal{display:none;position:fixed;inset:0;background:#001b12a8;z-index:20;align-items:center;justify-content:center;padding:14px}.panel{background:white;border-radius:15px;padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto}.panelhead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}.panelhead h2{font-size:18px;margin:0}.close{border:0;background:#edf4ef;border-radius:8px;padding:7px 11px}.field{width:100%;border:1px solid #d9e5dd;border-radius:8px;padding:11px;margin:5px 0 12px}.primary{border:0;background:var(--green);color:white;border-radius:8px;padding:11px 17px;font-weight:bold}.cartline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.cartline button{border:0;background:#fff0f0;color:#a22;border-radius:6px;padding:6px}.qty button{border:1px solid var(--line);background:#f5f8f6;border-radius:5px;padding:3px 8px}.notice{background:#fff8df;border:1px solid #f0e0a8;color:#715d20;padding:10px;border-radius:8px;font-size:12px;line-height:1.7}
-@media(max-width:850px){
-.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}.brand strong{font-size:16px}}
-@media(max-width:560px){
-.head{flex-wrap:wrap;gap:8px}.brand{flex:1}.brand img{width:44px;height:36px}.brand strong{font-size:15px}.search{order:3;flex-basis:100%}.headbtn{padding:8px}.hero{grid-template-columns:1fr;padding:21px}.hero .logoHero{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pic{height:112px;font-size:45px}.card{padding:8px}.catgrid{gap:7px}.cat{padding:10px 3px}.cat span{font-size:23px}.features{grid-template-columns:1fr}}
-&lt;/style&gt;&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;&lt;div class="head"&gt;
- &lt;div class="brand"&gt;&lt;img src="sharkia-horse-logo.jpg" alt="شعار الشرقية"&gt;&lt;div&gt;&lt;strong&gt;Sharkia Shopping&lt;/strong&gt;&lt;small&gt;الشرقية للتسوق&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
- &lt;div class="search"&gt;&lt;input id="q" placeholder="ابحث عن منتج، ماركة أو قسم..." oninput="render()"&gt;&lt;button onclick="render()"&gt;بحث&lt;/button&gt;&lt;/div&gt;
- &lt;button class="headbtn" onclick="openFavorites()"&gt;♡ المفضلة &lt;span id="favCount"&gt;0&lt;/span&gt;&lt;/button&gt;
- &lt;button class="headbtn" onclick="openCart()"&gt;🛒 السلة &lt;span id="cartCount"&gt;0&lt;/span&gt;&lt;/button&gt;
- &lt;button class="headbtn" onclick="account()"&gt;👤&lt;/button&gt;
-&lt;/div&gt;&lt;nav&gt;&lt;a href="#" onclick="resetFilter()"&gt;الرئيسية&lt;/a&gt;&lt;a href="#categories"&gt;كل الأقسام&lt;/a&gt;&lt;a href="#products"&gt;المنتجات&lt;/a&gt;&lt;a href="#" onclick="orders()"&gt;طلباتي&lt;/a&gt;&lt;a href="#" onclick="admin()"&gt;إدارة المتجر&lt;/a&gt;&lt;a href="#about"&gt;عن المتجر&lt;/a&gt;&lt;/nav&gt;&lt;/header&gt;
-&lt;main class="wrap"&gt;
-&lt;section class="hero"&gt;&lt;div&gt;&lt;span class="tag"&gt;تسوق بثقة • اختيارات متنوعة&lt;/span&gt;&lt;h1&gt;أهلاً بك في Sharkia Shopping&lt;/h1&gt;&lt;p&gt;كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.&lt;/p&gt;&lt;button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})"&gt;ابدأ التسوق الآن ←&lt;/button&gt;&lt;/div&gt;&lt;img class="logoHero" src="sharkia-horse-logo.jpg" alt="شعار المتجر"&gt;&lt;/section&gt;
-&lt;div class="section" id="categories"&gt;&lt;h2&gt;تسوق حسب القسم&lt;/h2&gt;&lt;span class="muted"&gt;اختار القسم المناسب لك&lt;/span&gt;&lt;/div&gt;&lt;div class="catgrid" id="cats"&gt;&lt;/div&gt;
-&lt;div class="section" id="products"&gt;&lt;h2 id="title"&gt;كل المنتجات&lt;/h2&gt;&lt;div class="toolbar"&gt;&lt;span class="muted" id="resultCount"&gt;&lt;/span&gt;&lt;select id="sort" onchange="render()"&gt;&lt;option value="featured"&gt;ترتيب حسب: المميز&lt;/option&gt;&lt;option value="low"&gt;السعر: الأقل أولاً&lt;/option&gt;&lt;option value="high"&gt;السعر: الأعلى أولاً&lt;/option&gt;&lt;option value="name"&gt;الاسم&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div class="grid" id="items"&gt;&lt;/div&gt;
-&lt;div class="features" id="about"&gt;&lt;div class="feature"&gt;&lt;i&gt;🚚&lt;/i&gt;&lt;div&gt;&lt;b&gt;توصيل للمنزل&lt;/b&gt;&lt;small&gt;إضافة مناطق وأسعار الشحن من لوحة الإدارة لاحقاً&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="feature"&gt;&lt;i&gt;🔒&lt;/i&gt;&lt;div&gt;&lt;b&gt;تسوق آمن&lt;/b&gt;&lt;small&gt;تأمين الحسابات والطلبات عند ربط قاعدة البيانات&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="feature"&gt;&lt;i&gt;💬&lt;/i&gt;&lt;div&gt;&lt;b&gt;خدمة العملاء&lt;/b&gt;&lt;small&gt;قنوات التواصل تضاف قبل الإطلاق الرسمي&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/main&gt;&lt;footer&gt;&lt;img src="sharkia-horse-logo.jpg" alt=""&gt; © 2026 Sharkia Shopping — الشرقية للتسوق&lt;br&gt;&lt;small&gt;نسخة تجريبية قابلة للتطوير والربط بقاعدة بيانات سحابية&lt;/small&gt;&lt;/footer&gt;
-&lt;div class="modal" id="modal"&gt;&lt;div class="panel"&gt;&lt;div class="panelhead"&gt;&lt;h2 id="mt"&gt;التفاصيل&lt;/h2&gt;&lt;button class="close" onclick="closeModal()"&gt;✕&lt;/button&gt;&lt;/div&gt;&lt;div id="mb"&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"&gt;&lt;/script&gt;
-&lt;script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-const firebaseConfig={apiKey:"AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",authDomain:"sharkia-shopping.firebaseapp.com",projectId:"sharkia-shopping",storageBucket:"sharkia-shopping.firebasestorage.app",messagingSenderId:"541725943499",appId:"1:541725943499:web:d4e8c81179a96a84791d4e",measurementId:"G-5M6VJWM9P2"};
-if(!firebase.apps.length){firebase.initializeApp(firebaseConfig);}
-const db=firebase.firestore();
-const ALL_LABEL='الكل';
-const CAT_ICONS={'إلكترونيات':'📱','موبايلات':'📲','كمبيوتر':'💻','ملابس رجالي':'👔','ملابس حريمي':'👗','أحذية وحقائب':'👟','المنزل والمطبخ':'🏠','أجهزة كهربائية':'🔌','السوبر ماركت':'🛒','الصحة والجمال':'💄','العطور':'🌸','الأطفال والألعاب':'🧸','رياضة':'⚽','سيارات وإكسسوارات':'🚗','كتب ومستلزمات':'📚','مستلزمات حيوانات':'🐾','أثاث وديكور':'🛋️'};
-let categories=[[ALL_LABEL,'🛍️']];
-let products=[];
-let cart=JSON.parse(localStorage.getItem('ss_cart')||'[]'),favs=JSON.parse(localStorage.getItem('ss_favs')||'[]'),filter=ALL_LABEL,storefrontError='';
-const E=id=>document.getElementById(id),money=n=>Number(n).toLocaleString('en-US')+' ج.م';
-const toNumber=v=>{if(v===null||v===undefined)return null;const t=String(v).trim();if(t==='')return null;const n=Number(t);return Number.isFinite(n)?n:null;};
-function catIcon(name){return CAT_ICONS[name]||'🛍️';}
-function sellingPrice(p){const pr=toNumber(p.price),d=toNumber(p.discountPrice),o=toNumber(p.originalPrice);if(pr!==null)return pr;if(d!==null)return d;if(o!==null)return o;return 0;}
-function thumb(p){return p.imageUrl?'&lt;img src="'+p.imageUrl+'" alt="" loading="lazy" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle"&gt;':(p.icon||'🛒');}
-function mapProduct(doc){const d=typeof doc.data==='function'?doc.data():doc;const id=doc.id!=null?String(doc.id):(d.id!=null?String(d.id):'');const price=sellingPrice(d);let old=toNumber(d.originalPrice);if(old===null)old=Math.round(price*1.18);return{id:id,name:d.name||'',description:d.description||'',cat:d.category||'',price:price,old:old,icon:d.icon||'',imageUrl:d.imageUrl||d.image||'',brand:d.brand||'',rating:(d.rating!=null?d.rating:'')};}
-function mapCategory(doc){const d=typeof doc.data==='function'?doc.data():doc;return[d.name||'',d.icon||catIcon(d.name||'')];}
-function save(){localStorage.setItem('ss_cart',JSON.stringify(cart));localStorage.setItem('ss_favs',JSON.stringify(favs));}
-function drawCats(){E('cats').innerHTML=categories.map(c=>`&lt;button class="cat ${filter===c[0]?'active':''}" onclick="setFilter('${c[0]}')"&gt;&lt;span&gt;${c[1]}&lt;/span&gt;&lt;b&gt;${c[0]}&lt;/b&gt;&lt;/button&gt;`).join('');}
-function render(){
- drawCats();
- if(storefrontError){E('title').textContent='كل المنتجات';E('resultCount').textContent='';E('items').innerHTML='&lt;div class="empty"&gt;'+storefrontError+'&lt;/div&gt;';E('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0);E('favCount').textContent=favs.length;return;}
- let q=E('q').value.toLowerCase().trim(),arr=products.filter(p=>(filter===ALL_LABEL||p.cat===filter)&&(!q||((p.name+' '+p.cat+' '+p.brand).toLowerCase().includes(q))));
- let s=E('sort').value;
- if(s==='low')arr.sort((a,b)=>a.price-b.price);
- if(s==='high')arr.sort((a,b)=>b.price-a.price);
- if(s==='name')arr.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
- E('title').textContent=filter===ALL_LABEL?'كل المنتجات':filter;
- E('resultCount').textContent=arr.length+' منتج';
- E('items').innerHTML=arr.map(p=>{const pic=p.imageUrl?'&lt;img src="'+p.imageUrl+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:9px"&gt;':(p.icon||'📦');return `&lt;article class="card"&gt;&lt;div class="pic"&gt;${pic}&lt;button class="heart" onclick="toggleFav('${p.id}')"&gt;${favs.includes(p.id)?'♥':'♡'}&lt;/button&gt;&lt;/div&gt;&lt;span class="tag"&gt;${p.cat}&lt;/span&gt;&lt;h3&gt;${p.name}&lt;/h3&gt;&lt;div class="price"&gt;${money(p.price)} ${(p.old&&p.old>p.price)?'&lt;span class="old"&gt;'+money(p.old)+'&lt;/span&gt;':''}&lt;/div&gt;&lt;div class="rating"&gt;★★★★★ &lt;span style="color:#829087"&gt;(${p.rating||'جديد'})&lt;/span&gt;&lt;/div&gt;&lt;button class="add" onclick="add('${p.id}')"&gt;أضف إلى السلة&lt;/button&gt;&lt;/article&gt;`;}).join('')||'&lt;div class="empty"&gt;لا توجد منتجات في هذا القسم أو تطابق البحث.&lt;/div&gt;';
- E('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0);
- E('favCount').textContent=favs.length;
+
+async function placeOrder(e) {
+  e.preventDefault();
+
+  if (!cart.length) {
+    alert("السلة فارغة");
+    return;
+  }
+
+  const form = new FormData(e.target);
+  const items = cart.map(x => ({
+    id: String(x.id),
+    qty: Number(x.qty)
+  }));
+
+  const total = items.reduce((sum, item) => {
+    const product = products.find(p => p.id === item.id);
+    return sum + (product ? product.price : 0) * item.qty;
+  }, 0);
+
+  const order = {
+    code: "SH" + Date.now(),
+    name: String(form.get("name") || "").trim(),
+    phone: String(form.get("phone") || "").trim(),
+    city: String(form.get("city") || "").trim(),
+    address: String(form.get("address") || "").trim(),
+    total: total,
+    items: items,
+    date: new Date().toLocaleString("ar-EG")
+  };
+
+  try {
+    await db.collection("orders").add(order);
+
+    cart = [];
+    save();
+    render();
+
+    modal(
+      "تم استلام طلبك بنجاح",
+      `رقم الطلب: <b>${order.code}</b>
+       <p>تم إرسال طلبك إلى المتجر بنجاح.</p>
+       <button class="primary" onclick="closeModal()">حسنًا</button>`
+    );
+  } catch (error) {
+    console.error(error);
+    alert("تعذر إرسال الطلب. حاول مرة أخرى.");
+  }
 }
-function setFilter(c){filter=c;render();E('products').scrollIntoView({behavior:'smooth'});}
-function resetFilter(){filter=ALL_LABEL;E('q').value='';render();}
-function add(id){let x=cart.find(z=>z.id===id);x?x.qty++:cart.push({id,qty:1});save();render();}
-function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();render();}
-function modal(t,b){E('mt').textContent=t;E('mb').innerHTML=b;E('modal').style.display='flex';}
-function closeModal(){E('modal').style.display='none';}
-function openCart(){
- let total=0,
- rows=cart.map(x=>{
- let p=products.find(z=>z.id===x.id);
- if(!p)return '';
+
  total+=p.price*x.qty;
  return `&lt;div class="cartline"&gt;&lt;span&gt;${thumb(p)} ${p.name}&lt;br&gt;&lt;b&gt;${money(p.price*x.qty)}&lt;/b&gt;&lt;/span&gt;&lt;span class="qty"&gt;&lt;button onclick="qty('${p.id}',-1)"&gt;−&lt;/button&gt; ${x.qty} &lt;button onclick="qty('${p.id}',1)"&gt;+&lt;/button&gt;&lt;/span&gt;&lt;button onclick="removeCart('${p.id}')"&gt;حذف&lt;/button&gt;&lt;/div&gt;`
  }).join('');
