@@ -8,15 +8,35 @@
 <style>
 :root{--green:#006b4f;--green2:#07845f;--dark:#064532;--pale:#e9f5ef;--ink:#17251f;--muted:#718078;--line:#e4ece7;--bg:#f4f7f5;--white:#fff;--shadow:0 5px 18px #173c2b12}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
-/* شاشة الاستقبال */
-#splash{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 35%,#0b8a63 0,#006b4f 48%,#03432f 100%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease}
+
+/* شاشة الاستقبال المتحركة - خفيفة */
+#splash{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:linear-gradient(145deg,#064532,#006b4f);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ transition:opacity .35s ease,visibility .35s ease;
+}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-content{width:min(88%,420px);display:flex;flex-direction:column;align-items:center;gap:15px}
-.splash-logo{width:132px;height:112px;object-fit:cover;border-radius:25px;border:3px solid #ffffff70;box-shadow:0 12px 35px #002d1e55}
-.splash-title{font-size:27px;font-weight:900;letter-spacing:.2px}.splash-subtitle{font-size:14px;color:#d7f2e5}
-.splash-track{width:170px;height:5px;background:#ffffff35;border-radius:9px;overflow:hidden;margin-top:12px}
-.splash-progress{height:100%;width:0;background:#fff;border-radius:9px;animation:splashLoad 5s linear forwards}
-@keyframes splashLoad{to{width:100%}}
+.splash-content{
+ width:100%;
+ height:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.splash-gif{
+ width:100%;
+ max-width:650px;
+ max-height:100%;
+ object-fit:contain;
+ display:block;
+}
+
 header{background:var(--green);color:white;position:sticky;top:0;z-index:8;box-shadow:0 3px 15px #003b2a35}
 .head{max-width:1280px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:15px}
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}.brand img{width:52px;height:45px;object-fit:cover;border-radius:12px;border:2px solid #ffffff55}.brand strong{font-size:19px}.brand small{display:block;color:#d5eee4;font-size:11px;margin-top:4px}
@@ -42,15 +62,19 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 </style>
 </head>
 <body>
+
+<!-- شاشة الاستقبال المتحركة -->
 <div id="splash" aria-label="شاشة استقبال Sharkia Shopping">
  <div class="splash-content">
-  <img class="splash-logo" src="sharkia-horse-logo.jpg" alt="شعار الشرقية للتسوق">
-  <div class="splash-title">Sharkia Shopping</div>
-  <div class="splash-subtitle">الشرقية للتسوق</div>
-  <div class="splash-track"><div class="splash-progress"></div></div>
-  <small class="splash-subtitle">أهلاً بك في متجرنا</small>
+  <img
+   class="splash-gif"
+   src="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/intro.gif"
+   alt="Sharkia Shopping"
+   fetchpriority="high"
+   decoding="async">
  </div>
 </div>
+
 <header><div class="head">
  <div class="brand"><img src="sharkia-horse-logo.jpg" alt="شعار الشرقية"><div><strong>Sharkia Shopping</strong><small>الشرقية للتسوق</small></div></div>
  <div class="search"><input id="q" placeholder="ابحث عن منتج، ماركة أو قسم..." oninput="render()"><button onclick="render()">بحث</button></div>
@@ -60,6 +84,7 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 </div>
 <nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#categories">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#about">عن المتجر</a></nav>
 </header>
+
 <main class="wrap">
 <section class="hero"><div><span class="tag">تسوق بثقة • اختيارات متنوعة</span><h1>أهلاً بك في Sharkia Shopping</h1><p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p><button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><img class="logoHero" src="sharkia-horse-logo.jpg" alt="شعار المتجر"></section>
 <div class="section" id="categories"><h2>تسوق حسب القسم</h2><span class="muted">اختار القسم المناسب لك</span></div><div class="catgrid" id="cats"></div>
@@ -69,6 +94,7 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 </main>
 <footer><img src="sharkia-horse-logo.jpg" alt=""> © 2026 Sharkia Shopping — الشرقية للتسوق</footer>
 <div class="modal" id="modal"><div class="panel"><div class="panelhead"><h2 id="mt">التفاصيل</h2><button class="close" onclick="closeModal()">✕</button></div><div id="mb"></div></div></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -153,7 +179,7 @@ function admin(){modal("لوحة إدارة المنتجات",'<p>إدارة ا�
 async function loadStorefront(){try{const [prodSnap,catSnap]=await Promise.all([db.collection("products").where("active","==",true).get(),db.collection("categories").where("active","==",true).get()]);categories=[[ALL_LABEL,"🛍️"]];const catNames={};catSnap.forEach(doc=>{const c=mapCategory(doc);if(c[0]){categories.push(c);catNames[doc.id]=c[0]}});products=[];prodSnap.forEach(doc=>{const p=mapProduct(doc);if(p.categoryId&&catNames[p.categoryId])p.cat=catNames[p.categoryId];if(p.name)products.push(p)});storefrontError="";if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;render();if(products.length===0){storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";render()}}catch(err){console.error("Storefront error:",err);products=[];storefrontError="تعذر تحميل المنتجات حالياً. حاول إعادة المحاولة لاحقاً.";categories=[[ALL_LABEL,"🛍️"]];render()}}
 loadStorefront();
 
-/* شاشة الاستقبال: يبدأ العداد فور تنفيذ الصفحة، وننتظر تأكيد حالة تسجيل الدخول */
+/* شاشة الاستقبال: 5 ثوانٍ، ثم ننتظر تأكيد حالة تسجيل الدخول */
 function finishSplashIfReady(){
  if(splashFinished||!splashElapsed||!authReady)return;
  splashFinished=true;
