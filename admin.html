@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sharkia Shopping | لوحة الإدارة</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f3f6f4;color:#1f2937}
@@ -49,7 +49,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 .form-check{display:flex;align-items:center;gap:9px;margin:12px 0;padding:11px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:9px}
 .form-check input{width:auto;margin:0}
 .form-hint{display:block;color:#6b7280;font-size:12px;margin:-5px 0 12px}
-.category-edit{background:#f8fafc;padding:12px;border-radius:10px;margin-top:10px}
 .empty{text-align:center;padding:25px;color:#777;background:#f9fafb;border-radius:10px}
 @media(max-width:600px){
  header h2{font-size:17px}
@@ -59,7 +58,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -86,7 +84,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <nav>
 <button class="active" data-page="home">الرئيسية</button>
 <button data-page="products">المنتجات</button>
-<button data-page="categories">الأقسام</button>
 <button data-page="orders">الطلبات</button>
 <button data-page="merchants">التجار</button>
 <button data-page="customers">العملاء</button>
@@ -101,7 +98,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </div>
 <div class="panel">
 <h3>مرحباً بك في إدارة المتجر</h3>
-<p>من هنا يمكنك إدارة منتجات وأقسام وطلبات Sharkia Shopping.</p>
+<p>من هنا يمكنك إدارة منتجات وطلبات Sharkia Shopping.</p>
 <button class="primary" onclick="showPage('products')">إدارة المنتجات</button>
 <button class="secondary" onclick="showPage('orders')">عرض الطلبات</button>
 </div>
@@ -124,9 +121,9 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 
 <label>القسم</label>
 <select id="productCategory" required>
-<option value="">جاري تحميل الأقسام...</option>
+<option value="">جاري تحميل أقسام المتجر...</option>
 </select>
-<span class="form-hint">اختر القسم الذي سيظهر المنتج بداخله.</span>
+<span class="form-hint">اختر أحد الأقسام الموجودة بالفعل في المتجر.</span>
 
 <div class="form-check">
 <input id="productShowOnHome" type="checkbox" checked>
@@ -178,36 +175,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <h3>المنتجات الموجودة</h3>
 <button class="secondary small" id="refreshProducts">تحديث المنتجات</button>
 <div id="productsList">جاري التحميل...</div>
-</div>
-</section>
-
-<section id="categoriesPage" class="hidden">
-<h2>📂 إدارة الأقسام</h2>
-
-<div class="panel">
-<h3 id="categoryFormTitle">إضافة قسم جديد</h3>
-
-<form id="categoryForm">
-<input type="hidden" id="categoryId">
-
-<label>اسم القسم</label>
-<input id="categoryName" required placeholder="اسم القسم">
-
-<label class="form-check">
-<input id="categoryActive" type="checkbox" checked>
-القسم نشط
-</label>
-
-<button class="primary" type="submit" id="categorySaveButton">إضافة القسم</button>
-<button class="secondary" type="button" id="cancelCategoryEdit">إلغاء التعديل</button>
-</form>
-
-<div id="categoryMessage" class="message"></div>
-</div>
-
-<div class="panel">
-<h3>الأقسام الحالية</h3>
-<div id="categoriesList">جاري التحميل...</div>
 </div>
 </section>
 
@@ -263,7 +230,7 @@ const db=firebase.firestore();
 const ADMIN_UID="yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
 
 const $=id=>document.getElementById(id);
-const PAGES=["home","products","categories","orders","merchants","customers"];
+const PAGES=["home","products","orders","merchants","customers"];
 
 function msg(id,text,type="success"){
  const el=$(id);
@@ -286,33 +253,6 @@ function money(v){
 let selectedImageFile=null;
 let previewObjectUrl=null;
 let categoriesCache=[];
-
-const DEFAULT_ADMIN_CATEGORIES=[
-"الموبايلات والهواتف",
-"الكمبيوتر واللابتوب",
-"الإلكترونيات والصوتيات",
-"التلفزيونات والشاشات",
-"الأجهزة الكهربائية",
-"الملابس الرجالي",
-"الملابس الحريمي",
-"ملابس ومستلزمات الأطفال",
-"الأحذية والحقائب",
-"المنزل والأثاث والديكور",
-"المطبخ والأدوات المنزلية",
-"السوبر ماركت والأغذية",
-"الجمال والعناية الشخصية",
-"العطور",
-"الصحة والفيتامينات",
-"ألعاب الأطفال",
-"الرياضة واللياقة",
-"السيارات وإكسسواراتها",
-"الكتب والقرطاسية",
-"مستلزمات الحيوانات الأليفة",
-"العدد والأدوات",
-"الألعاب وأجهزة الألعاب",
-"الساعات والإكسسوارات",
-"الحديقة والرحلات"
-];
 
 const SUPABASE_URL="https://fhvxsccyabyhkrdhucaw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FSoDVqOi6FdxlPsvhFKBRw_6XKPU8Sa";
@@ -384,7 +324,10 @@ $("productImageFile").addEventListener("change",e=>{
  `;
 });
 
+/* التنقل بين الصفحات */
 function showPage(page){
+ if(!PAGES.includes(page))return;
+
  PAGES.forEach(p=>$(p+"Page").classList.add("hidden"));
  $(page+"Page").classList.remove("hidden");
 
@@ -397,7 +340,6 @@ function showPage(page){
   loadProducts();
  }
 
- if(page==="categories")loadCategories();
  if(page==="orders")loadOrders();
  if(page==="merchants")loadSimple("merchants","merchantsList");
  if(page==="customers")loadSimple("customers","customersList");
@@ -407,6 +349,7 @@ document.querySelectorAll("nav button").forEach(b=>{
  b.addEventListener("click",()=>showPage(b.dataset.page));
 });
 
+/* تسجيل الدخول */
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  msg("loginMessage","جاري تسجيل الدخول...");
@@ -455,7 +398,6 @@ async function loadDashboard(){
 
   $("productCount").textContent=p.size;
 
-  // عد الأقسام التي لها أسماء فعلية فقط
   const validCount=c.docs.filter(doc=>{
    const d=doc.data()||{};
    return !!String(d.name||d.categoryName||d.category||d.title||"").trim();
@@ -469,16 +411,18 @@ async function loadDashboard(){
  }
 }
 
-/* تحميل الأقسام وإصلاح المستندات الفارغة */
+/*
+ تحميل أقسام المتجر الموجودة بالفعل فقط.
+ لا يتم إنشاء أقسام افتراضية أو إضافة أقسام جديدة من لوحة المنتجات.
+*/
 async function loadCategories(){
- const list=$("categoriesList");
  const select=$("productCategory");
+ const previousValue=select.value;
 
- list.textContent="جاري تحميل الأقسام...";
- select.innerHTML='<option value="">جاري تحميل الأقسام...</option>';
+ select.innerHTML='<option value="">جاري تحميل أقسام المتجر...</option>';
 
  try{
-  let snap=await db.collection("categories").get();
+  const snap=await db.collection("categories").get();
   categoriesCache=[];
 
   snap.forEach(doc=>{
@@ -491,51 +435,14 @@ async function loadCategories(){
 
    categoriesCache.push({
     id:doc.id,
-    name,
+    name:name,
     active:d.active!==false
    });
   });
 
-  // إنشاء الأقسام الافتراضية إذا لم توجد أقسام صحيحة
-  if(categoriesCache.length===0){
-   const batch=db.batch();
-
-   DEFAULT_ADMIN_CATEGORIES.forEach(name=>{
-    const ref=db.collection("categories").doc();
-
-    batch.set(ref,{
-     name:name,
-     active:true,
-     createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-   });
-
-   await batch.commit();
-
-   snap=await db.collection("categories").get();
-   categoriesCache=[];
-
-   snap.forEach(doc=>{
-    const d=doc.data()||{};
-    const name=String(
-     d.name||d.categoryName||d.category||d.title||""
-    ).trim();
-
-    if(name){
-     categoriesCache.push({
-      id:doc.id,
-      name,
-      active:d.active!==false
-     });
-    }
-   });
-  }
-
-  // قائمة اختيار القسم عند إضافة منتج
-  select.innerHTML='<option value="">اختر القسم</option>';
-
   const activeCategories=categoriesCache.filter(c=>c.active);
+
+  select.innerHTML='<option value="">اختر القسم</option>';
 
   activeCategories.forEach(category=>{
    const option=document.createElement("option");
@@ -544,183 +451,25 @@ async function loadCategories(){
    select.appendChild(option);
   });
 
-  list.innerHTML="";
+  if(activeCategories.length===0){
+   select.innerHTML='<option value="">لا توجد أقسام نشطة في المتجر</option>';
+   select.disabled=true;
+   msg("productMessage","لا توجد أقسام نشطة في المتجر. أضف أو فعّل قسمًا من مصدر إدارة أقسام المتجر.","error");
+  }else{
+   select.disabled=false;
 
-  if(categoriesCache.length===0){
-   list.innerHTML='<div class="empty">لا توجد أقسام. أضف قسمًا جديدًا.</div>';
-   return;
+   if(previousValue&&activeCategories.some(c=>c.id===previousValue)){
+    select.value=previousValue;
+   }
   }
-
-  categoriesCache.forEach(category=>{
-   const item=document.createElement("div");
-   item.className="item";
-
-   item.innerHTML=`
-    <div class="item-info">
-     <strong>${safe(category.name)}</strong>
-     <p>
-      ${category.active
-       ?'<span class="badge">نشط</span>'
-       :'<span class="badge off">غير نشط</span>'}
-     </p>
-    </div>
-
-    <div class="actions">
-     <button class="primary small" data-action="edit">تعديل الاسم</button>
-     <button class="secondary small" data-action="toggle">
-      ${category.active?"إيقاف":"تفعيل"}
-     </button>
-     <button class="danger small" data-action="delete">حذف</button>
-    </div>
-   `;
-
-   item.querySelector('[data-action="edit"]').onclick=()=>{
-    editCategory(category);
-   };
-
-   item.querySelector('[data-action="toggle"]').onclick=async()=>{
-    try{
-     await db.collection("categories").doc(category.id).update({
-      active:!category.active,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-     });
-
-     await loadCategories();
-     await loadDashboard();
-
-    }catch(err){
-     alert("تعذر تحديث القسم: "+err.message);
-    }
-   };
-
-   item.querySelector('[data-action="delete"]').onclick=async()=>{
-    await deleteCategory(category);
-   };
-
-   list.appendChild(item);
-  });
 
  }catch(err){
   console.error("Categories error:",err);
-  select.innerHTML='<option value="">تعذر تحميل الأقسام</option>';
-  list.textContent="تعذر تحميل الأقسام: "+err.message;
+  select.innerHTML='<option value="">تعذر تحميل أقسام المتجر</option>';
+  select.disabled=true;
+  msg("productMessage","تعذر تحميل الأقسام: "+err.message,"error");
  }
 }
-
-/* إضافة وتعديل الأقسام */
-function editCategory(category){
- $("categoryId").value=category.id;
- $("categoryName").value=category.name||"";
- $("categoryActive").checked=category.active!==false;
-
- $("categoryFormTitle").textContent="تعديل القسم";
- $("categorySaveButton").textContent="حفظ التعديلات";
- msg("categoryMessage","يمكنك تعديل الاسم أو حالة القسم.");
-
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function resetCategoryForm(){
- $("categoryForm").reset();
- $("categoryId").value="";
- $("categoryActive").checked=true;
- $("categoryFormTitle").textContent="إضافة قسم جديد";
- $("categorySaveButton").textContent="إضافة القسم";
- $("categoryMessage").textContent="";
-}
-
-$("cancelCategoryEdit").addEventListener("click",resetCategoryForm);
-
-/* حذف القسم مع التأكد من عدم ارتباطه بمنتجات */
-async function deleteCategory(category){
- if(!confirm("هل تريد حذف القسم: "+category.name+"؟"))return;
-
- try{
-  const products=await db.collection("products")
-   .where("categoryId","==",category.id)
-   .limit(1)
-   .get();
-
-  if(!products.empty){
-   alert("لا يمكن حذف هذا القسم لأنه مرتبط بمنتج أو أكثر. انقل المنتجات إلى قسم آخر أولاً.");
-   return;
-  }
-
-  const legacyProducts=await db.collection("products")
-   .where("categoryName","==",category.name)
-   .limit(1)
-   .get();
-
-  if(!legacyProducts.empty){
-   alert("يوجد منتج مرتبط باسم هذا القسم. انقل المنتج إلى قسم آخر قبل الحذف.");
-   return;
-  }
-
-  await db.collection("categories").doc(category.id).delete();
-
-  if($("categoryId").value===category.id){
-   resetCategoryForm();
-  }
-
-  await loadCategories();
-  await loadDashboard();
-
-  alert("تم حذف القسم بنجاح.");
-
- }catch(err){
-  alert("تعذر حذف القسم: "+err.message);
- }
-}
-
-/* حفظ قسم جديد أو تحديث قسم */
-$("categoryForm").addEventListener("submit",async e=>{
- e.preventDefault();
-
- const id=$("categoryId").value;
- const name=$("categoryName").value.trim();
-
- if(!name)return;
-
- const saveButton=$("categorySaveButton");
- saveButton.disabled=true;
-
- try{
-  const duplicate=await db.collection("categories")
-   .where("name","==",name)
-   .get();
-
-  const hasDuplicate=duplicate.docs.some(doc=>doc.id!==id);
-
-  if(hasDuplicate){
-   msg("categoryMessage","يوجد قسم بنفس الاسم بالفعل.","error");
-   return;
-  }
-
-  const data={
-   name,
-   active:$("categoryActive").checked,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  if(id){
-   await db.collection("categories").doc(id).update(data);
-   msg("categoryMessage","تم تعديل القسم بنجاح.");
-  }else{
-   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-   await db.collection("categories").add(data);
-   msg("categoryMessage","تمت إضافة القسم بنجاح.");
-  }
-
-  resetCategoryForm();
-  await loadCategories();
-  await loadDashboard();
-
- }catch(err){
-  msg("categoryMessage","حدث خطأ: "+err.message,"error");
- }finally{
-  saveButton.disabled=false;
- }
-});
 
 /* تحميل المنتجات */
 async function loadProducts(){
@@ -737,17 +486,16 @@ async function loadProducts(){
   }
 
   snap.forEach(doc=>{
-   const d=doc.data();
+   const d=doc.data()||{};
    const item=document.createElement("div");
    item.className="item";
 
    const image=d.imageUrl||d.image||"";
    const category=categoriesCache.find(c=>c.id===d.categoryId);
-   const categoryName=category?.name||d.categoryName||d.categoryId||"غير محدد";
+   const categoryName=category?.name||d.categoryName||d.category||"غير محدد";
 
    item.innerHTML=`
     <img src="${safe(image)}" onerror="this.style.display='none'" alt="">
-
     <div class="item-info">
      <strong>${safe(d.name||"منتج بدون اسم")}</strong>
      <p>${money(d.price)}</p>
@@ -757,7 +505,6 @@ async function loadProducts(){
       '<span class="badge">متاح للبيع</span>'}</p>
      <p>${d.showOnHome===false?'غير ظاهر في الرئيسية':'ظاهر في الرئيسية'}</p>
     </div>
-
     <div class="actions">
      <button class="primary small" data-action="edit">تعديل</button>
      <button class="secondary small" data-action="toggle">
@@ -811,7 +558,18 @@ function editProduct(id,d){
  $("productId").value=id;
  $("productName").value=d.name||"";
  $("productPrice").value=d.price??"";
- $("productCategory").value=d.categoryId||"";
+
+ const categoryId=d.categoryId||"";
+ const categoryExists=categoriesCache.some(c=>c.id===categoryId&&c.active);
+
+ if(categoryExists){
+  $("productCategory").value=categoryId;
+ }else{
+  $("productCategory").value="";
+  if(categoryId){
+   msg("productMessage","القسم السابق لهذا المنتج غير موجود أو غير نشط. اختر قسمًا نشطًا قبل حفظ التعديل.","error");
+  }
+ }
 
  $("productShowOnHome").checked=d.showOnHome!==false;
  $("productDescription").value=d.description||"";
@@ -829,7 +587,6 @@ function editProduct(id,d){
  $("imagePreview").innerHTML="";
 
  $("productFormTitle").textContent="تعديل المنتج";
- $("productMessage").textContent="";
 
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -856,7 +613,7 @@ function resetProductForm(){
 
 $("cancelProduct").addEventListener("click",resetProductForm);
 
-/* حفظ المنتج */
+/* حفظ المنتج وربطه بالقسم الموجود في المتجر */
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -871,7 +628,7 @@ $("productForm").addEventListener("submit",async e=>{
  }
 
  if(!categoryId){
-  msg("productMessage","يجب اختيار قسم للمنتج.","error");
+  msg("productMessage","يجب اختيار قسم من أقسام المتجر الموجودة.","error");
   return;
  }
 
@@ -883,7 +640,7 @@ $("productForm").addEventListener("submit",async e=>{
  }
 
  if(!category.active){
-  msg("productMessage","هذا القسم غير نشط. فعّله أولاً أو اختر قسماً آخر.","error");
+  msg("productMessage","هذا القسم غير نشط. اختر قسمًا نشطًا آخر.","error");
   return;
  }
 
@@ -934,6 +691,7 @@ $("productForm").addEventListener("submit",async e=>{
   }
 
   resetProductForm();
+  await loadCategories();
   await loadProducts();
   await loadDashboard();
 
@@ -966,7 +724,7 @@ async function loadOrders(){
   }
 
   snap.forEach(doc=>{
-   const d=doc.data();
+   const d=doc.data()||{};
    const item=document.createElement("div");
    item.className="panel";
 
@@ -1038,7 +796,7 @@ async function loadSimple(collectionId,targetId){
   }
 
   snap.forEach(doc=>{
-   const d=doc.data();
+   const d=doc.data()||{};
    const item=document.createElement("div");
    item.className="item";
 
