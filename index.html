@@ -116,6 +116,17 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 .cine-cta .cta{pointer-events:auto;font-size:clamp(15px,3.6vw,19px);padding:13px 30px;border-radius:40px;backdrop-filter:blur(6px);box-shadow:0 8px 26px #00000066,0 0 0 1px #ffffff40;animation:ctaPulse 2.6s ease-in-out infinite}
 @keyframes ctaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){.cine-cta .cta{animation:none}}
+.headbtn{position:relative}
+.bdg{position:absolute;top:-6px;inset-inline-start:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#e53935;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:border-box;line-height:1}
+.toast.inbox{bottom:auto;top:18px;max-width:92vw;white-space:normal;text-align:center;cursor:pointer;z-index:2000}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setrow small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:20px;background:#c9d4ce;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0003}
+.switch input:checked+i{background:var(--green2)}
+.switch input:checked+i::after{transform:translateX(-20px)}
 </style>
 </head>
 <body class="splashing">
@@ -130,6 +141,9 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
  <div class="brand"><img src="1797798220752.png" alt="شعار الشرقية"><div><strong>Sharkia Shopping</strong><small>الشرقية للتسوق</small></div></div>
  <div class="search"><input id="q" placeholder="ابحث عن منتج، ماركة أو قسم..." oninput="render()"><button onclick="render()">بحث</button></div>
  <button class="headbtn" onclick="toggleTheme()" title="الوضع الليلي">🌓</button>
+ <button class="headbtn" onclick="openNotifications()" title="الإشعارات" aria-label="الإشعارات">🔔<span class="bdg" id="notifCount">0</span></button>
+ <button class="headbtn" onclick="openInbox()" title="الرسائل" aria-label="الرسائل">✉️<span class="bdg" id="msgCount">0</span></button>
+ <button class="headbtn" onclick="showSettings()" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
  <button class="headbtn" onclick="openFavorites()">♡ المفضلة <span id="favCount">0</span></button>
  <button class="headbtn" onclick="openCart()">🛒 السلة <span id="cartCount">0</span></button>
  <button class="headbtn" onclick="account()">👤 <span id="accountLabel">حسابي</span></button>
@@ -753,6 +767,7 @@ auth.onAuthStateChanged(async user=>{
   if(messageUnsub)messageUnsub();
   if(noticeUnsub)noticeUnsub();
   messageUnsub=noticeUnsub=null;
+  setBadge("msgCount",0);setBadge("notifCount",0);inboxReady={m:false,n:false};
  }
  finishSplashIfReady();
 });
@@ -877,6 +892,40 @@ async function startCardPayment(order){
  history.replaceState(null,"",location.pathname);
  window.addEventListener("load",()=>setTimeout(()=>modal(ok?"تم الدفع":"لم تكتمل عملية الدفع",ok?'<p>شكرًا لك، تم استلام الدفع وسيتم تأكيد طلبك خلال لحظات.</p><button class="primary wide" onclick="closeModal()">حسنًا</button>':'<div class="notice">لم تكتمل عملية الدفع. طلبك محفوظ، ويمكنك التواصل مع المتجر لإتمام الدفع.</div><button class="primary wide" onclick="closeModal()">حسنًا</button>'),5200));
 })();
+
+/* الإعدادات */
+function savePref(key,val){
+ const pr={...getPrefs(),[key]:val};
+ try{localStorage.setItem("ss_prefs",JSON.stringify(pr))}catch(e){}
+ if(currentUser)db.collection("customers").doc(currentUser.uid).set({prefs:pr},{merge:true}).catch(e=>console.warn("prefs",e));
+ toast("تم حفظ الإعداد");
+}
+async function markAllRead(){
+ if(!currentUser)return;
+ try{
+  const b=db.batch();let n=0;
+  for(const c of ["messages","notifications"]){
+   const q=await db.collection(c).where("userId","==",currentUser.uid).get();
+   q.forEach(d=>{if(!d.data().read){b.update(d.ref,{read:true});n++}});
+  }
+  if(n)await b.commit();
+  toast(n?"تم تحديد الكل كمقروء":"لا توجد عناصر غير مقروءة");
+ }catch(e){console.error(e);alert("تعذر تحديث الحالة: "+(e.message||""))}
+}
+function showSettings(){
+ if(!currentUser){showAuth("choice");return}
+ const pr=getPrefs();
+ const sw=(k,t,d)=>`<div class="setrow"><div><b>${t}</b><small>${d}</small></div><label class="switch"><input type="checkbox" ${pr[k]?"checked":""} onchange="savePref('${k}',this.checked)"><i></i></label></div>`;
+ modal("الإعدادات",`
+  <div class="muted" style="margin-bottom:6px">${safeText(currentUser.displayName||currentUser.email||currentUser.phoneNumber||"")}</div>
+  <div class="tabs"><button onclick="openNotifications()">🔔 الإشعارات</button><button onclick="openInbox()">✉️ الرسائل</button><button onclick="orders()">طلباتي</button></div>
+  ${sw("notifications","تنبيه الإشعارات","يظهر تنبيه فوري أعلى الصفحة عند وصول إشعار جديد")}
+  ${sw("messages","تنبيه الرسائل","يظهر تنبيه فوري أعلى الصفحة عند وصول رسالة جديدة")}
+  <button class="secondary wide" onclick="markAllRead()">تحديد الكل كمقروء</button>
+  <button class="secondary wide" onclick="editProfile()">تعديل بياناتي وعنواني</button>
+  <button class="secondary wide" onclick="toggleTheme()">🌓 تبديل الوضع الليلي</button>
+  <button class="primary wide" onclick="signOutUser()">تسجيل الخروج</button>`);
+}
 function openFavorites(){
  const a=products.filter(p=>favs.includes(p.id));
  modal("قائمة المفضلة",a.map(p=>`<div class="cartline">${thumb(p)} ${safeText(p.name)} — ${money(saleInfo(p).price)}<button onclick="addOpen('${safeAttr(p.id)}')">أضف للسلة</button></div>`).join("")||'<div class="empty">لم تضف منتجات للمفضلة بعد.</div>');
@@ -904,12 +953,28 @@ function orderStatus(s){
  if(typeof s==="string"&&s.trim())return s;
  return "قيد المراجعة";
 }
+function setBadge(id,n){const el=E(id);if(!el)return;el.textContent=n>99?"99+":n;el.style.display=n>0?"flex":"none"}
+function getPrefs(){return {notifications:true,messages:true,...readJSON("ss_prefs",{})}}
+function inboxToast(icon,title,fn){
+ const t=document.createElement("div");t.className="toast inbox";t.textContent=icon+" "+title;t.onclick=()=>{t.remove();fn()};
+ document.body.appendChild(t);setTimeout(()=>t.remove(),5000);
+}
+let inboxReady={m:false,n:false};
 function watchCustomerInbox(){
  if(!currentUser)return;
  if(messageUnsub)messageUnsub();
  if(noticeUnsub)noticeUnsub();
- messageUnsub=db.collection("messages").where("userId","==",currentUser.uid).onSnapshot(()=>{},e=>console.warn("messages listener",e));
- noticeUnsub=db.collection("notifications").where("userId","==",currentUser.uid).onSnapshot(()=>{},e=>console.warn("notifications listener",e));
+ inboxReady={m:false,n:false};
+ messageUnsub=db.collection("messages").where("userId","==",currentUser.uid).onSnapshot(snap=>{
+  setBadge("msgCount",snap.docs.filter(d=>!d.data().read).length);
+  if(inboxReady.m&&getPrefs().messages)snap.docChanges().forEach(c=>{if(c.type==="added"&&!c.doc.data().read)inboxToast("✉️",c.doc.data().title||"رسالة جديدة من المتجر",openInbox)});
+  inboxReady.m=true;
+ },e=>console.warn("messages listener",e));
+ noticeUnsub=db.collection("notifications").where("userId","==",currentUser.uid).onSnapshot(snap=>{
+  setBadge("notifCount",snap.docs.filter(d=>!d.data().read).length);
+  if(inboxReady.n&&getPrefs().notifications)snap.docChanges().forEach(c=>{if(c.type==="added"&&!c.doc.data().read)inboxToast("🔔",c.doc.data().title||"إشعار جديد من المتجر",openNotifications)});
+  inboxReady.n=true;
+ },e=>console.warn("notifications listener",e));
 }
 async function openInbox(){
  if(!currentUser){showAuth();return}
