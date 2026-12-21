@@ -112,6 +112,10 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 .cine-dots button.act{width:24px;background:#fff}
 @media(max-width:700px){.cine{aspect-ratio:4/4.2;border-radius:16px;margin-bottom:12px}.cine-text{padding-bottom:30px}}
 @media(prefers-reduced-motion:reduce){.cine-slide.act .cine-img,.cine-welcome{animation:none}.cine-slide{transition:opacity .4s}}
+.cine-cta{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.cine-cta .cta{pointer-events:auto;font-size:clamp(15px,3.6vw,19px);padding:13px 30px;border-radius:40px;backdrop-filter:blur(6px);box-shadow:0 8px 26px #00000066,0 0 0 1px #ffffff40;animation:ctaPulse 2.6s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media(prefers-reduced-motion:reduce){.cine-cta .cta{animation:none}}
 </style>
 </head>
 <body class="splashing">
@@ -134,8 +138,7 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 </header>
 
 <main class="wrap">
-<section class="cine" id="cine" aria-label="Sharkia Shopping"><div class="cine-text"><div class="cine-welcome">مرحبًا بك في متجرك</div><div class="cine-brand">Sharkia Shopping</div></div><div class="cine-dots" id="cineDots"></div></section>
-<section class="hero"><div><span class="tag">تسوق بثقة • اختيارات متنوعة</span><h1>أهلاً بك في Sharkia Shopping</h1><p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p><button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><img class="logoHero" src="1797798220752.png" alt="شعار المتجر"></section>
+<section class="cine" id="cine" aria-label="Sharkia Shopping"><div class="cine-cta"><button class="cta" type="button" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><div class="cine-text"><div class="cine-welcome">مرحبًا بك في متجرك</div><div class="cine-brand">Sharkia Shopping</div></div><div class="cine-dots" id="cineDots"></div></section>
 <div id="homeSections"></div>
 <div class="section" id="products"><h2 id="title">كل المنتجات</h2><div class="toolbar"><button id="clearFilter" class="secondary small" style="display:none" onclick="resetFilter()">✕ كل المنتجات</button><span class="muted" id="resultCount"></span><select id="sort" onchange="render()"><option value="featured">ترتيب حسب: المميز</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="name">الاسم</option></select></div></div>
 <div class="grid" id="items"></div>
