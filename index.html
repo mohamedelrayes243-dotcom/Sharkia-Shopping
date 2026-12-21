@@ -25,6 +25,19 @@
 @keyframes splashSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.splash-gif{animation:splashFade .6s ease forwards}.splash-loader{animation-duration:1.8s}}
 body.splashing{overflow:hidden}
+.auth-hero{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 14px}
+.auth-hero img{width:84px;height:auto;max-height:84px;object-fit:contain;border-radius:18px}
+.auth-hero small{color:var(--muted);font-size:13px}
+.auth-small-logo{display:block;width:56px;height:56px;object-fit:contain;border-radius:14px;margin:0 auto 12px}
+.authbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:9px 0;padding:13px 16px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.authbtn:active{transform:scale(.98)}
+.authbtn img,.authbtn svg{width:28px;height:28px;flex:none;object-fit:contain;border-radius:7px}
+.authbtn.signup{border:0;background:var(--green);color:#fff;box-shadow:0 5px 14px #07845f33}
+.authbtn.signup img{background:#fff;padding:2px}
+.authbtn.login{border:2px solid var(--green);background:#fff;color:var(--green)}
+.authbtn.google{border:1px solid #dadce0;background:#fff;color:#3c4043}
+.authbtn.google svg{border-radius:0}
+[data-theme=dark] .authbtn.login{background:#16201b}
 @keyframes splashTile{to{opacity:1;transform:none}}
 header{background:var(--green);color:white;position:sticky;top:0;z-index:8;box-shadow:0 3px 15px #003b2a35}
 .head{max-width:1280px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:15px}
@@ -342,12 +355,25 @@ function removeCart(id){cart=cart.filter(z=>z.id!==id);save();render();openCart(
 /* تسجيل الحساب */
 function account(){
  if(currentUser){showProfile();return}
- showAuth("login");
+ showAuth("choice");
 }
-function showAuth(mode="login",error=""){
+const GOOGLE_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+function showAuthChoice(error=""){
+ modal("أهلاً بك",`
+ ${error?`<div class="notice">${safeText(error)}</div>`:""}
+ <div class="auth-hero"><img src="${HORSE_LOGO}" alt="شعار الشرقية للتسوق"><small>اختر طريقة المتابعة</small></div>
+ <button type="button" class="authbtn signup" onclick="showAuth('signup')"><img src="${HORSE_LOGO}" alt=""><span>إنشاء حساب</span></button>
+ <button type="button" class="authbtn login" onclick="showAuth('login')"><img src="${HORSE_LOGO}" alt=""><span>تسجيل الدخول</span></button>
+ <button type="button" class="authbtn google" onclick="googleLogin()">${GOOGLE_SVG}<span>التسجيل بحساب Google</span></button>
+ <button class="secondary wide" onclick="closeModal()">المتابعة كزائر</button>
+ <p class="muted">يمكنك تصفح المنتجات كزائر، لكن تأكيد الطلب يتطلب تسجيل الدخول.</p>`);
+}
+function showAuth(mode,error=""){
+ if(mode===undefined||mode==="choice"){showAuthChoice(error);return}
  const signup=mode==="signup";
  modal(signup?"إنشاء حساب جديد":"تسجيل الدخول",`
  ${error?`<div class="notice">${safeText(error)}</div>`:""}
+ <img class="auth-small-logo" src="${HORSE_LOGO}" alt="شعار الشرقية للتسوق">
  <div class="tabs">
   <button class="${!signup?"active":""}" onclick="showAuth('login')">تسجيل الدخول</button>
   <button class="${signup?"active":""}" onclick="showAuth('signup')">حساب جديد</button>
@@ -359,7 +385,7 @@ function showAuth(mode="login",error=""){
  <label>كلمة المرور</label><input class="field" type="password" name="password" required minlength="6" autocomplete="${signup?"new-password":"current-password"}">
  <button class="primary wide" id="authSubmit">${signup?"إنشاء الحساب":"دخول"}</button>
  </form>
- <button class="secondary wide" onclick="googleLogin()">الدخول باستخدام Google</button>
+ <button type="button" class="authbtn google" onclick="googleLogin()">${GOOGLE_SVG}<span>التسجيل بحساب Google</span></button>
  <button class="secondary wide" onclick="closeModal()">المتابعة كزائر</button>
  <p class="muted">يمكنك تصفح المنتجات كزائر، لكن تأكيد الطلب يتطلب تسجيل الدخول.</p>`);
 }
@@ -600,9 +626,9 @@ async function googleLogin(){
  }catch(e){
   console.error(e);
   if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(e.code)){
-   try{const p2=new firebase.auth.GoogleAuthProvider();p2.setCustomParameters({prompt:"select_account"});await auth.signInWithRedirect(p2);return}catch(e2){console.error(e2);showAuth("login",authError(e2));return}
+   try{const p2=new firebase.auth.GoogleAuthProvider();p2.setCustomParameters({prompt:"select_account"});await auth.signInWithRedirect(p2);return}catch(e2){console.error(e2);showAuth("choice",authError(e2));return}
   }
-  showAuth("login",authError(e));
+  showAuth("choice",authError(e));
  }
 }
 auth.getRedirectResult().then(async r=>{if(r&&r.user){await ensureCustomer(r.user);if(pendingCheckout){pendingCheckout=false;checkout()}}}).catch(e=>console.warn("redirect result",e));
@@ -689,7 +715,7 @@ async function checkout(){
  if(!cart.length){alert("السلة فارغة");return}
  if(!currentUser){
   pendingCheckout=true;
-  showAuth("login","سجّل الدخول أو أنشئ حساباً أولاً، وستعود لإتمام طلبك والسلة محفوظة.");
+  showAuth("choice","سجّل الدخول أو أنشئ حساباً أولاً، وستعود لإتمام طلبك والسلة محفوظة.");
   return;
  }
  let cached=customerCache||readJSON("ss_customer",{});
@@ -713,7 +739,7 @@ async function checkout(){
 }
 async function placeOrder(e){
  e.preventDefault();
- if(!currentUser){pendingCheckout=true;showAuth("login");return}
+ if(!currentUser){pendingCheckout=true;showAuth("choice");return}
  if(!cart.length){alert("السلة فارغة");return}
  const form=new FormData(e.target);
  const items=cart.map(x=>({id:String(x.id),qty:Number(x.qty)}));
