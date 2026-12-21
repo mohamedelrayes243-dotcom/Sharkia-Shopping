@@ -107,23 +107,30 @@ footer img{width:55px;height:45px;object-fit:contain;background:#fff;padding:3px
 @media(prefers-reduced-motion:reduce){.hero-slide,.gallery-dot{transition:none}}
 @media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}}
 @media(max-width:700px){
-.head{flex-wrap:wrap;gap:9px;padding:10px}.brand{flex:1}
-.brand img{width:44px;height:38px}.brand strong{font-size:15px}
+.head{flex-wrap:wrap;gap:9px;padding:10px}
+.brand{flex:1}
+.brand img{width:44px;height:38px}
+.brand strong{font-size:15px}
 .search{order:3;flex-basis:100%}
 .headbtn{padding:9px;font-size:12px}
 nav{gap:18px;padding:11px 13px}
 .wrap{padding:0 12px;margin:14px auto}
 .hero{grid-template-columns:1fr;padding:23px;min-height:210px}
-.hero h1{font-size:25px}.hero p{font-size:13px}
-.logoHero{display:none}.hero-gallery{height:165px;margin:14px 0 10px}
+.hero h1{font-size:25px}
+.hero p{font-size:13px}
+.logoHero{display:none}
+.hero-gallery{height:165px;margin:14px 0 10px}
 .gallery-arrow{width:30px;height:30px;font-size:17px}
 .gallery-caption{font-size:11px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.pic{height:145px;font-size:48px}.card{padding:9px}
-.card h3{font-size:13px;min-height:45px}.price{font-size:17px}
+.pic{height:145px;font-size:48px}
+.card{padding:9px}
+.card h3{font-size:13px;min-height:45px}
+.price{font-size:17px}
 .catgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .cat{padding:15px 5px;min-height:100px}
-.cat span{font-size:28px}.cat b{font-size:11px}
+.cat span{font-size:28px}
+.cat b{font-size:11px}
 .section h2{font-size:17px}
 .features{grid-template-columns:1fr;gap:9px}
 .view-heading h1{font-size:21px}
@@ -305,11 +312,14 @@ function galleryValidSlides(){
 }
 
 function updateHeroGalleryDots(){
- const box=E("galleryDots"),valid=galleryValidSlides();
+ const box=E("galleryDots");
+ const valid=galleryValidSlides();
  if(!box)return;
- box.innerHTML=valid.map((img,i)=>
-  `<button type="button" class="gallery-dot ${i===heroGalleryIndex?"active":""}" aria-label="عرض الصورة ${i+1}" onclick="heroGalleryGo(${i})"></button>`
- ).join("");
+
+ box.innerHTML=valid.map((img,i)=>`
+  <button type="button" class="gallery-dot ${i===heroGalleryIndex?"active":""}"
+   aria-label="عرض الصورة ${i+1}" onclick="heroGalleryGo(${i})"></button>
+ `).join("");
 }
 
 function showHeroGallerySlide(index){
@@ -422,33 +432,6 @@ const db=firebase.firestore(),auth=firebase.auth();
 const DEFAULT_AVATAR="https://raw.githubusercontent.com/mohamedelrayes243-dotcom/Sharkia-Shopping/main/1797798220752.png";
 const ALL_LABEL="الكل";
 
-const DEFAULT_CATEGORIES=[
- ["الموبايلات والهواتف","📱"],
- ["الكمبيوتر واللابتوب","💻"],
- ["الإلكترونيات والصوتيات","🎧"],
- ["التلفزيونات والشاشات","📺"],
- ["الأجهزة الكهربائية","🔌"],
- ["الملابس الرجالي","👔"],
- ["الملابس الحريمي","👗"],
- ["ملابس ومستلزمات الأطفال","👶"],
- ["الأحذية والحقائب","👟"],
- ["المنزل والأثاث والديكور","🏠"],
- ["المطبخ والأدوات المنزلية","🍳"],
- ["السوبر ماركت والأغذية","🛒"],
- ["الجمال والعناية الشخصية","💄"],
- ["العطور","🌸"],
- ["الصحة والفيتامينات","💊"],
- ["ألعاب الأطفال","🧸"],
- ["الرياضة واللياقة","⚽"],
- ["السيارات وإكسسواراتها","🚗"],
- ["الكتب والقرطاسية","📚"],
- ["مستلزمات الحيوانات الأليفة","🐶"],
- ["العدد والأدوات","🧰"],
- ["الألعاب وأجهزة الألعاب","🎮"],
- ["الساعات والإكسسوارات","💍"],
- ["الحديقة والرحلات","🌳"]
-];
-
 const CAT_ICONS={
  "إلكترونيات":"📱","الاكترونيات":"📱","موبايلات":"📲","كمبيوتر":"💻",
  "ملابس رجالي":"👔","ملابس حريمي":"👗","أحذية وحقائب":"👟",
@@ -457,14 +440,15 @@ const CAT_ICONS={
  "رياضة":"⚽","سيارات وإكسسوارات":"🚗","كتب ومستلزمات":"📚"
 };
 
-DEFAULT_CATEGORIES.forEach(c=>CAT_ICONS[c[0]]=c[1]);
-
 let categories=[[ALL_LABEL,"🛍️"]];
 let products=[];
 let cart=readJSON("ss_cart",[]);
 let favs=readJSON("ss_favs",[]);
 let filter=ALL_LABEL,storefrontError="",currentUser=null,pendingCheckout=false;
 let messageUnsub=null,noticeUnsub=null;
+let categoriesUnsub=null,productsUnsub=null;
+let categoriesReady=false,productsReady=false;
+let databaseCategories=[];
 let authReady=false,splashElapsed=false,splashFinished=false;
 
 const E=id=>document.getElementById(id);
@@ -499,15 +483,18 @@ function safeText(v){
 }
 
 function safeAttr(v){
- return String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+ return String(v??"")
+  .replace(/\\/g,"\\\\")
+  .replace(/'/g,"\\'")
+  .replace(/[\r\n]/g," ");
 }
 
 function mapProduct(doc){
- const d=doc.data();
+ const d=doc.data()||{};
  const price=numberValue(field(d,"price","Price","discountPrice","originalPrice"))||0;
  const old=numberValue(field(d,"originalPrice","oldPrice"));
 
- return{
+ return {
   id:doc.id,
   name:String(field(d,"name","Name","title","productName")),
   description:String(field(d,"description","Description")),
@@ -518,14 +505,20 @@ function mapProduct(doc){
   imageUrl:String(field(d,"imageUrl","image","Image","photo","imageURL")),
   brand:String(field(d,"brand","Brand")),
   rating:field(d,"rating","Rating"),
-  stock:numberValue(field(d,"stock","Stock"))
+  stock:numberValue(field(d,"stock","Stock")),
+  active:d.active!==false
  };
 }
 
 function mapCategory(doc){
- const d=doc.data();
+ const d=doc.data()||{};
  const name=String(field(d,"name","Name","category","title")).trim();
- return[name,String(field(d,"icon","emoji"))||catIcon(name),doc.id];
+ return [
+  name,
+  String(field(d,"icon","emoji"))||catIcon(name),
+  doc.id,
+  d.active!==false
+ ];
 }
 
 function save(){
@@ -545,16 +538,19 @@ function closeModal(){
 
 function thumb(p){
  return p.imageUrl
- ?`<img src="${safeText(p.imageUrl)}" alt="" loading="lazy" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle">`
- :(p.icon||"🛒");
-}/* رسم الأقسام في الرئيسية وصفحة كل الأقسام */
+  ? `<img src="${safeText(p.imageUrl)}" alt="" loading="lazy" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle">`
+  : (p.icon||"🛒");
+}
+
+/* رسم الأقسام في الرئيسية وصفحة كل الأقسام */
 function drawCats(){
  const boxes=[E("cats"),E("homeCats")].filter(Boolean);
 
  const html=categories
-  .filter(c=>c[0]!==ALL_LABEL)
+  .filter(c=>c[0]!==ALL_LABEL && c[3]!==false)
   .map(c=>`
-   <button class="cat ${filter===c[0]?"active":""}" onclick="showCategoryProducts('${safeAttr(c[0])}')">
+   <button class="cat ${filter===c[2]?"active":""}"
+    onclick="showCategoryProducts('${safeAttr(c[2])}')">
     <span>${safeText(c[1]||"🛍️")}</span>
     <b>${safeText(c[0])}</b>
    </button>
@@ -583,53 +579,44 @@ function render(){
  }
 
  const q=(E("q")?.value||"").toLowerCase().trim();
- const selectedCategory=categories.find(c=>c[0]===filter);
+ const selectedCategory=categories.find(c=>c[2]===filter);
  const categoryId=selectedCategory?.[2]||"";
 
- let arr=products.filter(p=>
-  (
-   filter===ALL_LABEL||
-   (categoryId&&p.categoryId===categoryId)||
-   p.cat===filter
-  )&&
-  (!q||(p.name+" "+p.cat+" "+p.brand).toLowerCase().includes(q))
- );
+ let arr=products.filter(p=>{
+  const matchesCategory=filter===ALL_LABEL||(categoryId&&p.categoryId===categoryId);
+  const searchText=(p.name+" "+p.cat+" "+p.brand).toLowerCase();
+  return p.active!==false&&matchesCategory&&(!q||searchText.includes(q));
+ });
 
  const s=E("sort")?.value||"featured";
-
  if(s==="low")arr.sort((a,b)=>a.price-b.price);
  if(s==="high")arr.sort((a,b)=>b.price-a.price);
  if(s==="name")arr.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
 
- E("title").textContent=filter===ALL_LABEL?"كل المنتجات":filter;
+ E("title").textContent=selectedCategory?selectedCategory[0]:"كل المنتجات";
  E("resultCount").textContent=arr.length+" منتج";
 
  E("items").innerHTML=arr.map(p=>`
   <article class="card">
    <div class="pic">
     ${p.imageUrl
-     ?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`
-     :(p.icon||"📦")}
+     ? `<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`
+     : (p.icon||"📦")}
    </div>
-
    <button class="heart ${favs.includes(p.id)?"active":""}"
     aria-label="إضافة إلى المفضلة"
     onclick="toggleFav('${safeAttr(p.id)}')">
     ${favs.includes(p.id)?"♥":"♡"}
    </button>
-
    <span class="tag">${safeText(p.cat||"عام")}</span>
    <h3>${safeText(p.name)}</h3>
-
    <div class="price">
     ${money(p.price)}
     ${(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}
    </div>
-
    <div class="rating">
     ★★★★★ <span style="color:#829087">(${safeText(p.rating||"جديد")})</span>
    </div>
-
    <button class="add" onclick="add('${safeAttr(p.id)}')">أضف إلى السلة</button>
   </article>
  `).join("")||'<div class="empty">لا توجد منتجات في هذا القسم أو تطابق البحث.</div>';
@@ -637,13 +624,8 @@ function render(){
  updateCounters();
 }
 
-function setFilter(c){
- showCategoryProducts(c);
-}
-
-function resetFilter(){
- showHome();
-}
+function setFilter(c){showCategoryProducts(c)}
+function resetFilter(){showHome()}
 
 /* إضافة منتج للسلة */
 function add(id){
@@ -651,7 +633,6 @@ function add(id){
  if(!product)return;
 
  let x=cart.find(z=>z.id===id);
-
  if(x)x.qty++;
  else cart.push({id,qty:1});
 
@@ -668,15 +649,10 @@ function add(id){
 }
 
 function toggleFav(id){
- favs=favs.includes(id)
-  ?favs.filter(x=>x!==id)
-  :[...favs,id];
-
+ favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
  save();
  render();
-}
-
-/* السلة */
+}/* السلة */
 function openCart(){
  if(!cart.length){
   modal("سلة التسوق",'<div class="empty">السلة فارغة حاليًا 🛒</div>');
@@ -720,7 +696,6 @@ function qty(id,change){
  if(!x)return;
 
  x.qty+=change;
-
  if(x.qty<=0)cart=cart.filter(z=>z.id!==id);
 
  save();
@@ -825,7 +800,7 @@ async function ensureCustomer(user){
  }
 }
 
-/* عرض الحساب - تم إصلاح خطأ الصياغة */
+/* عرض الحساب */
 async function showProfile(){
  if(!currentUser)return showAuth();
 
@@ -850,6 +825,7 @@ async function showProfile(){
    <button class="primary wide" onclick="saveProfile()">حفظ البيانات</button>
    <button class="secondary wide" onclick="orders()">طلباتي</button>
    <button class="secondary wide" onclick="openInbox()">رسائلي</button>
+   <button class="secondary wide" onclick="openNotifications()">الإشعارات</button>
    <button class="secondary wide" onclick="signOutUser()">تسجيل الخروج</button>
   `);
 
@@ -881,7 +857,6 @@ async function saveProfile(){
    <div class="notice">تم حفظ بيانات حسابك بنجاح.</div>
    <button class="primary wide" onclick="showProfile()">رجوع للحساب</button>
   `);
-
  }catch(err){
   alert("تعذر حفظ البيانات: "+err.message);
  }
@@ -959,18 +934,22 @@ async function checkout(){
    <p class="muted">راجع بيانات التوصيل قبل تأكيد الطلب.</p>
 
    <label>الاسم</label>
-   <input class="field" id="orderName" value="${safeText(d.name||currentUser.displayName||"")}">
+   <input class="field" id="orderName"
+    value="${safeText(d.name||currentUser.displayName||"")}">
 
    <label>رقم الهاتف</label>
-   <input class="field" id="orderPhone" type="tel" value="${safeText(d.phone||"")}">
+   <input class="field" id="orderPhone" type="tel"
+    value="${safeText(d.phone||"")}">
 
    <label>عنوان التوصيل بالتفصيل</label>
    <textarea class="field" id="orderAddress" rows="3">${safeText(d.address||"")}</textarea>
 
    <label>ملاحظات إضافية (اختياري)</label>
-   <textarea class="field" id="orderNotes" rows="2" placeholder="أي تفاصيل إضافية للطلب"></textarea>
+   <textarea class="field" id="orderNotes" rows="2"
+    placeholder="أي تفاصيل إضافية للطلب"></textarea>
 
    <div class="notice">إجمالي الطلب: <b>${money(total)}</b></div>
+
    <button class="primary wide" onclick="placeOrder()">تأكيد وإرسال الطلب</button>
   `);
 
@@ -1003,7 +982,7 @@ async function placeOrder(){
   const p=products.find(z=>z.id===x.id);
   if(!p)return null;
 
-  return{
+  return {
    productId:p.id,
    name:p.name,
    price:p.price,
@@ -1218,17 +1197,21 @@ async function openNotifications(){
    return;
   }
 
-  modal("الإشعارات",snap.docs.map(d=>{
-   const n=d.data();
+  const html=snap.docs.map(d=>{
+   const n=d.data()||{};
 
    return `
     <div class="card" style="margin-bottom:10px">
      <b>${safeText(n.title||"إشعار")}</b>
      <p>${safeText(n.message||n.body||"")}</p>
-     <button class="secondary" onclick="markRead('${safeAttr(d.id)}')">تحديد كمقروء</button>
+     <button class="secondary" onclick="markRead('${safeAttr(d.id)}')">
+      تحديد كمقروء
+     </button>
     </div>
    `;
-  }).join(""));
+  }).join("");
+
+  modal("الإشعارات",html);
 
  }catch(err){
   modal("الإشعارات",`
@@ -1256,73 +1239,88 @@ function admin(){
  window.open("admin.html","_blank");
 }
 
-/* تحميل الأقسام والمنتجات من Firebase */
-function normalizeCategoryName(value,catNames){
- const v=String(value||"").trim();
- if(!v)return "";
- return catNames[v]||v;
-}
+/* تحميل ومزامنة الأقسام والمنتجات من Firebase */
+function syncStorefront(){
+ const activeCategories=databaseCategories.filter(c=>c[0]&&c[3]!==false);
 
-async function loadStorefront(){
- storefrontError="";
- products=[];
+ const categoryById=new Map(activeCategories.map(c=>[c[2],c]));
+ const categoryByName=new Map(activeCategories.map(c=>[c[0].trim(),c[2]]));
 
- const catNames={};
- let databaseCategories=[];
+ categories=[[ALL_LABEL,"🛍️"],...activeCategories];
 
- /* تحميل الأقسام أولاً */
- try{
-  const snap=await db.collection("categories").get();
+ products=products
+  .filter(p=>p.active!==false)
+  .map(p=>{
+   let id=p.categoryId;
 
-  snap.forEach(doc=>{
-   const d=doc.data()||{};
+   // ربط المنتجات القديمة التي لا تحتوي على categoryId
+   if(!id&&p.cat){
+    id=categoryByName.get(String(p.cat).trim())||"";
+   }
 
-   if(d.active===false)return;
+   const category=categoryById.get(id);
 
-   const category=mapCategory(doc);
-   if(!category[0])return;
+   // لا نعرض منتجًا تابعًا لقسم غير موجود أو معطل
+   if(!category)return null;
 
-   catNames[doc.id]=category[0];
-   databaseCategories.push(category);
-  });
+   return {
+    ...p,
+    categoryId:id,
+    cat:category[0]
+   };
+  })
+  .filter(Boolean);
 
- }catch(err){
-  console.warn("Categories load:",err);
+ if(!categories.some(c=>c[2]===filter)){
+  filter=ALL_LABEL;
  }
-
- /* لو فيه أقسام في قاعدة البيانات نستخدمها،
-    ولو مفيش نستخدم الأقسام الافتراضية */
- if(databaseCategories.length){
-  categories=[[ALL_LABEL,"🛍️"],...databaseCategories];
- }else{
-  categories=[[ALL_LABEL,"🛍️"],...DEFAULT_CATEGORIES];
- }
-
- /* تحميل المنتجات */
- try{
-  const snap=await db.collection("products").get();
-
-  products=snap.docs.map(mapProduct).filter(p=>p.name);
-
- }catch(err){
-  console.error("Products load:",err);
-  storefrontError="تعذر تحميل المنتجات. تأكد من اتصال الإنترنت وصلاحيات قاعدة البيانات.";
- }
-
- /* ربط المنتج بالقسم باستخدام categoryId */
- products=products.map(p=>{
-  const idName=catNames[p.categoryId]||"";
-  const raw=String(p.cat||"").trim();
-  const resolved=normalizeCategoryName(raw,catNames);
-
-  return{
-   ...p,
-   cat:idName||resolved||"عام"
-  };
- });
 
  drawCats();
  render();
+}
+
+function startStorefrontListeners(){
+ storefrontError="";
+ categoriesReady=false;
+ productsReady=false;
+
+ if(categoriesUnsub)categoriesUnsub();
+ if(productsUnsub)productsUnsub();
+
+ categoriesUnsub=db.collection("categories").onSnapshot(snap=>{
+  databaseCategories=snap.docs
+   .map(mapCategory)
+   .filter(c=>c[0]&&c[3]!==false);
+
+  categoriesReady=true;
+
+  if(productsReady){
+   storefrontError="";
+   syncStorefront();
+  }
+
+ },err=>{
+  console.error("Categories listener:",err);
+  storefrontError="تعذر تحميل أقسام المتجر. تحقق من اتصال الإنترنت وصلاحيات Firebase.";
+  categoriesReady=true;
+  render();
+ });
+
+ productsUnsub=db.collection("products").onSnapshot(snap=>{
+  products=snap.docs.map(doc=>mapProduct(doc));
+  productsReady=true;
+
+  if(categoriesReady){
+   storefrontError="";
+   syncStorefront();
+  }
+
+ },err=>{
+  console.error("Products listener:",err);
+  storefrontError="تعذر تحميل المنتجات. تحقق من اتصال الإنترنت وصلاحيات Firebase.";
+  productsReady=true;
+  render();
+ });
 }
 
 /* شاشة الاستقبال */
@@ -1343,7 +1341,7 @@ function finishSplashTimer(){
 /* تشغيل المتجر */
 updateCounters();
 initHeroGallery();
-loadStorefront();
+startStorefrontListeners();
 setTimeout(finishSplashTimer,5000);
 
 /* استقبال نتيجة تسجيل Google */
@@ -1362,4 +1360,4 @@ auth.getRedirectResult().then(result=>{
 
 </script>
 </body>
-</html>
+</html> 
