@@ -18,12 +18,18 @@
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .splash-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .splash-gif{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1);will-change:transform,opacity;animation:splashFade 1.2s ease-out .1s forwards,splashZoom 5.2s ease-out forwards}
-.splash-foot{flex:none;height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center}
-.splash-loader{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff22;border-top-color:#ffffffe6;border-right-color:#ffffff66;animation:splashSpin .9s cubic-bezier(.5,.1,.5,.9) infinite,splashFade .8s ease .5s backwards;box-shadow:0 0 18px #ffffff14}
+.splash-text{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px 0;text-align:center;color:var(--splash-fg,#fff)}
+.splash-welcome{font-size:clamp(24px,6.5vw,38px);font-weight:900;line-height:1.3;background:linear-gradient(100deg,var(--splash-a,#f6d77a) 0%,var(--splash-b,#fff3c4) 40%,var(--splash-a,#f6d77a) 55%,var(--splash-c,#c99a2e) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 10px #00000055);opacity:0;animation:splashUp .9s ease .6s forwards,splashShine 3.2s ease-in-out 1.2s infinite}
+.splash-brand{font-size:clamp(14px,3.8vw,19px);font-weight:700;letter-spacing:.34em;text-transform:uppercase;padding-inline-start:.34em;opacity:0;text-shadow:0 1px 8px #00000044;animation:splashUp .9s ease 1s forwards}
+.splash-brand::before,.splash-brand::after{content:"";display:inline-block;width:26px;height:1px;background:currentColor;opacity:.55;vertical-align:middle;margin:0 12px}
+@keyframes splashUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes splashShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.splash-foot{color:var(--splash-fg,#fff);flex:none;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center}
+.splash-loader{width:34px;height:34px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 20%,transparent);border-top-color:currentColor;border-right-color:color-mix(in srgb,currentColor 45%,transparent);animation:splashSpin .9s cubic-bezier(.5,.1,.5,.9) infinite,splashFade .8s ease .5s backwards;box-shadow:0 0 18px #ffffff14}
 @keyframes splashFade{from{opacity:0}to{opacity:1}}
 @keyframes splashZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes splashSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.splash-gif{animation:splashFade .6s ease forwards}.splash-loader{animation-duration:1.8s}}
+@media(prefers-reduced-motion:reduce){.splash-welcome{animation:splashUp .6s ease .3s forwards}.splash-brand{animation:splashUp .6s ease .5s forwards}.splash-gif{animation:splashFade .6s ease forwards}.splash-loader{animation-duration:1.8s}}
 body.splashing{overflow:hidden}
 .auth-hero{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 14px}
 .auth-hero img{width:84px;height:auto;max-height:84px;object-fit:contain;border-radius:18px}
@@ -95,6 +101,7 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 
 <div id="splash" role="img" aria-label="Sharkia Shopping">
  <div class="splash-stage"><img class="splash-gif" id="splashImg" src="intro.gif" alt="" decoding="async" fetchpriority="high"></div>
+ <div class="splash-text"><div class="splash-welcome">مرحبًا بك في متجرك</div><div class="splash-brand">Sharkia Shopping</div></div>
  <div class="splash-foot"><div class="splash-loader" aria-hidden="true"></div></div>
 </div>
 
@@ -1077,7 +1084,9 @@ function finishSplashIfReady(){
   x.drawImage(im,0,0,w,h,0,0,8,8);
   const pts=[[0,0],[7,0],[0,7],[7,7],[3,0],[4,0],[3,7],[4,7]];let r=0,g=0,b=0;
   pts.forEach(([i,j])=>{const d=x.getImageData(i,j,1,1).data;r+=d[0];g+=d[1];b+=d[2]});
-  const n=pts.length;sp.style.setProperty("--splash-bg","rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")")}catch(e){}}
+  const n=pts.length;sp.style.setProperty("--splash-bg","rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")");
+  const lum=(0.2126*r+0.7152*g+0.0722*b)/n/255;
+  if(lum>0.6){sp.style.setProperty("--splash-fg","#1b1b1b");sp.style.setProperty("--splash-a","#8a5f00");sp.style.setProperty("--splash-b","#b88414");sp.style.setProperty("--splash-c","#5e4000")}}catch(e){}}
  if(im.complete)tone();else im.addEventListener("load",tone,{once:true});
 })();
 setTimeout(()=>{splashElapsed=true;finishSplashIfReady()},5000);
