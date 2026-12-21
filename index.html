@@ -95,6 +95,23 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 @media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}}
 @media(max-width:700px){.head{flex-wrap:wrap;gap:9px;padding:10px}.brand{flex:1}.brand img{width:44px;height:38px}.brand strong{font-size:15px}.search{order:3;flex-basis:100%}.headbtn{padding:9px;font-size:12px}nav{gap:18px;padding:11px 13px}.wrap{padding:0 12px;margin:14px auto}.hero{grid-template-columns:1fr;padding:23px;min-height:210px}.hero h1{font-size:25px}.hero p{font-size:13px}.logoHero{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pic{height:145px;font-size:48px}.card{padding:9px}.card h3{font-size:13px;min-height:45px}.price{font-size:17px}.catgrid{gap:8px}.cat{padding:12px 4px}.cat span{font-size:25px}.cat b{font-size:11px}.section h2{font-size:17px}.features{grid-template-columns:1fr;gap:9px}}
 @media(max-width:380px){.headbtn{font-size:11px;padding:8px 7px}.pic{height:120px}.cat b{font-size:10px}}
+.cine{display:none;position:relative;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#05080a;aspect-ratio:16/6.5;box-shadow:0 14px 34px #00110b40;isolation:isolate}
+.cine.on{display:block}
+.cine-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.cine-slide.act{opacity:1}
+.cine-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.55) saturate(1.15)}
+.cine-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1);transform-origin:50% 50%}
+.cine-slide.act .cine-img{animation:cineZoom 7s ease-out forwards}
+@keyframes cineZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+.cine::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to top,#000000cc 0,#00000055 32%,transparent 58%),linear-gradient(to bottom,#00000055 0,transparent 22%);box-shadow:inset 0 0 90px #00000066}
+.cine-text{position:absolute;z-index:3;inset-inline:0;bottom:0;padding:0 18px 34px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.cine-welcome{font-size:clamp(24px,5.2vw,46px);font-weight:900;line-height:1.3;background:linear-gradient(100deg,#f6d77a 0,#fff3c4 40%,#f6d77a 55%,#c99a2e 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 10px #000000aa);animation:splashShine 3.6s ease-in-out infinite}
+.cine-brand{color:#fff;font-size:clamp(12px,2.6vw,17px);font-weight:700;letter-spacing:.3em;text-transform:uppercase;padding-inline-start:.3em;text-shadow:0 1px 8px #000a}
+.cine-dots{position:absolute;z-index:4;inset-inline:0;bottom:12px;display:flex;justify-content:center;gap:8px}
+.cine-dots button{width:8px;height:8px;padding:0;border:0;border-radius:9px;background:#ffffff66;cursor:pointer;transition:width .3s ease,background .3s ease}
+.cine-dots button.act{width:24px;background:#fff}
+@media(max-width:700px){.cine{aspect-ratio:4/4.2;border-radius:16px;margin-bottom:12px}.cine-text{padding-bottom:30px}}
+@media(prefers-reduced-motion:reduce){.cine-slide.act .cine-img,.cine-welcome{animation:none}.cine-slide{transition:opacity .4s}}
 </style>
 </head>
 <body class="splashing">
@@ -117,6 +134,7 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 </header>
 
 <main class="wrap">
+<section class="cine" id="cine" aria-label="Sharkia Shopping"><div class="cine-text"><div class="cine-welcome">مرحبًا بك في متجرك</div><div class="cine-brand">Sharkia Shopping</div></div><div class="cine-dots" id="cineDots"></div></section>
 <section class="hero"><div><span class="tag">تسوق بثقة • اختيارات متنوعة</span><h1>أهلاً بك في Sharkia Shopping</h1><p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p><button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><img class="logoHero" src="1797798220752.png" alt="شعار المتجر"></section>
 <div id="homeSections"></div>
 <div class="section" id="products"><h2 id="title">كل المنتجات</h2><div class="toolbar"><button id="clearFilter" class="secondary small" style="display:none" onclick="resetFilter()">✕ كل المنتجات</button><span class="muted" id="resultCount"></span><select id="sort" onchange="render()"><option value="featured">ترتيب حسب: المميز</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="name">الاسم</option></select></div></div>
@@ -1091,6 +1109,38 @@ function finishSplashIfReady(){
 })();
 setTimeout(()=>{splashElapsed=true;finishSplashIfReady()},5000);
 setTimeout(()=>{splashElapsed=true;authReady=true;finishSplashIfReady()},6500);
+
+/* شريط الصور السينمائي في الرئيسية: الصور في جذر المستودع Prod / Prod2 / Prod3 / Prdo4 (يجرّب الامتدادات الشائعة) */
+(function(){
+ const box=document.getElementById("cine"),dots=document.getElementById("cineDots");if(!box||!dots)return;
+ const bases=[["Prod","prod"],["Prod2","prod2"],["Prod3","prod3"],["Prdo4","Prod4","prdo4","prod4"]];
+ const exts=["jpg","jpeg","png","webp","JPG","JPEG","PNG","WEBP","gif"];
+ function find(names){return new Promise(res=>{
+  const list=[];names.forEach(n=>exts.forEach(x=>list.push(n+"."+x)));
+  let i=0;(function next(){if(i>=list.length)return res(null);const im=new Image(),u=list[i++];
+   im.onload=()=>res(u);im.onerror=next;im.src=u})();
+ })}
+ const slides=[];let cur=0,timer=null;
+ function show(n){if(!slides.length)return;cur=(n+slides.length)%slides.length;
+  slides.forEach((el,i)=>el.classList.toggle("act",i===cur));
+  [...dots.children].forEach((d,i)=>d.classList.toggle("act",i===cur))}
+ function play(){clearInterval(timer);if(slides.length>1)timer=setInterval(()=>show(cur+1),5000)}
+ function add(url){
+  const sl=document.createElement("div");sl.className="cine-slide";
+  const bg=document.createElement("img");bg.className="cine-bg";bg.src=url;bg.alt="";bg.setAttribute("aria-hidden","true");
+  const im=document.createElement("img");im.className="cine-img";im.src=url;im.alt="Sharkia Shopping";im.decoding="async";
+  sl.appendChild(bg);sl.appendChild(im);box.insertBefore(sl,box.firstChild);
+  slides.push(sl);
+  const d=document.createElement("button");d.type="button";d.setAttribute("aria-label","صورة "+slides.length);
+  const idx=slides.length-1;d.onclick=()=>{show(idx);play()};dots.appendChild(d);
+  if(slides.length===1){box.classList.add("on");show(0)}else{[...dots.children].forEach((x,i)=>x.classList.toggle("act",i===cur))}
+  dots.style.display=slides.length>1?"flex":"none";play();
+ }
+ Promise.all(bases.map(find)).then(r=>{r.filter(Boolean).forEach(add)}).catch(()=>{});
+ let sx=null;box.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+ box.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){show(cur+(dx<0?1:-1));play()}},{passive:true});
+ box.addEventListener("mouseenter",()=>clearInterval(timer));box.addEventListener("mouseleave",play);
+})();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("SW",e)))}
 </script>
 </body>
