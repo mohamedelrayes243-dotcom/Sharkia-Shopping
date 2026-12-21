@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -10,7 +9,7 @@
 body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f3f6f4;color:#1f2937}
 header{background:#15803d;color:white;padding:17px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header h2{margin:0;font-size:20px}
-header button{background:white;color:#15803d;border:0;padding:10px 15px;border-radius:9px;font-weight:bold;cursor:pointer}
+header button{background:white;color:#15803d}
 .container{max-width:1200px;margin:auto;padding:15px}
 .hidden{display:none!important}
 .login-box{max-width:400px;margin:70px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 4px 20px #0001}
@@ -28,6 +27,7 @@ nav button{background:white;color:#374151;border:1px solid #e5e7eb;white-space:n
 nav button.active{background:#15803d;color:white}
 .panel{background:white;padding:17px;border-radius:13px;margin:12px 0;box-shadow:0 2px 10px #00000008}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .stat{background:white;padding:18px;border-radius:13px;border-right:4px solid #16a34a;box-shadow:0 2px 10px #00000008}
 .stat strong{display:block;font-size:25px;color:#15803d;margin-top:8px}
 .item{border:1px solid #e5e7eb;border-radius:12px;padding:13px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -38,10 +38,6 @@ nav button.active{background:#15803d;color:white}
 .message{margin:10px 0;font-size:14px;line-height:1.8}
 .success{color:#15803d}
 .error{color:#dc2626}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #eee;text-align:right;font-size:14px}
-th{background:#f0fdf4}
-.table-wrap{overflow-x:auto}
 .badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#dcfce7;color:#166534;font-size:12px}
 .badge.off{background:#fee2e2;color:#991b1b}
 #app{display:none}
@@ -50,6 +46,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 .form-check input{width:auto;margin:0}
 .form-hint{display:block;color:#6b7280;font-size:12px;margin:-5px 0 12px}
 .empty{text-align:center;padding:25px;color:#777;background:#f9fafb;border-radius:10px}
+.sale-old{text-decoration:line-through;color:#999}
 @media(max-width:600px){
  header h2{font-size:17px}
  .container{padding:10px}
@@ -84,6 +81,8 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <nav>
 <button class="active" data-page="home">الرئيسية</button>
 <button data-page="products">المنتجات</button>
+<button data-page="discounts">خصومات المنتجات</button>
+<button data-page="coupons">الكوبونات</button>
 <button data-page="orders">الطلبات</button>
 <button data-page="merchants">التجار</button>
 <button data-page="customers">العملاء</button>
@@ -95,69 +94,108 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <div class="stat">المنتجات<strong id="productCount">0</strong></div>
 <div class="stat">الأقسام<strong id="categoryCount">0</strong></div>
 <div class="stat">الطلبات<strong id="orderCount">0</strong></div>
+<div class="stat">الكوبونات<strong id="couponCount">0</strong></div>
 </div>
 <div class="panel">
 <h3>مرحباً بك في إدارة المتجر</h3>
-<p>من هنا يمكنك إدارة منتجات وطلبات Sharkia Shopping.</p>
+<p>إدارة المنتجات والطلبات والعروض والكوبونات.</p>
 <button class="primary" onclick="showPage('products')">إدارة المنتجات</button>
+<button class="secondary" onclick="showPage('discounts')">إدارة الخصومات</button>
+<button class="secondary" onclick="showPage('coupons')">إدارة الكوبونات</button>
 <button class="secondary" onclick="showPage('orders')">عرض الطلبات</button>
 </div>
 </section>
 
 <section id="productsPage" class="hidden">
 <h2>📦 إدارة المنتجات</h2>
-
 <div class="panel">
 <h3 id="productFormTitle">إضافة منتج جديد</h3>
-
 <form id="productForm">
 <input type="hidden" id="productId">
 
 <label>اسم المنتج</label>
 <input id="productName" required placeholder="اسم المنتج">
 
-<label>السعر بالجنيه</label>
-<input id="productPrice" type="number" min="0" step="0.01" required placeholder="السعر">
+<label>السعر الأساسي بالجنيه</label>
+<input id="productPrice" type="number" min="0" step="0.01" required>
 
 <label>القسم</label>
 <select id="productCategory" required>
-<option value="">جاري تحميل أقسام المتجر...</option>
+<option value="">جاري تحميل الأقسام...</option>
 </select>
-<span class="form-hint">اختر أحد الأقسام الموجودة بالفعل في المتجر.</span>
+
+<span class="form-hint">اختر أحد الأقسام الموجودة بالفعل.</span>
 
 <div class="form-check">
 <input id="productShowOnHome" type="checkbox" checked>
 <label for="productShowOnHome">⭐ عرض المنتج في الشاشة الرئيسية</label>
 </div>
-<span class="form-hint">عند إلغاء الاختيار سيظل المنتج داخل قسمه، لكنه لن يظهر في الرئيسية.</span>
 
 <label>رفع صورة من الجهاز</label>
 <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-<div id="imagePreview" style="margin:8px 0"></div>
+<div id="imagePreview"></div>
 
 <label>أو رابط صورة مباشر</label>
 <input id="productImage" type="url" placeholder="https://...">
 
 <label>وصف المنتج</label>
-<textarea id="productDescription" placeholder="اكتب وصف المنتج"></textarea>
+<textarea id="productDescription"></textarea>
 
 <label>الماركة</label>
-<input id="productBrand" placeholder="اسم الماركة">
+<input id="productBrand">
 
 <label>التقييم (من 5)</label>
-<input id="productRating" type="number" min="0" max="5" step="0.1" placeholder="مثال: 4.5">
+<input id="productRating" type="number" min="0" max="5" step="0.1">
 
 <label>المخزون / الكمية</label>
-<input id="productStock" type="number" min="0" step="1" placeholder="الكمية المتاحة">
+<input id="productStock" type="number" min="0" step="1">
 
 <label>المواصفات</label>
-<textarea id="productSpecifications" placeholder="اكتب المواصفات الفنية أو كل مواصفة في سطر"></textarea>
+<textarea id="productSpecifications"></textarea>
 
 <label>التفاصيل الفنية</label>
-<textarea id="productDetails" placeholder="تفاصيل إضافية عن المنتج"></textarea>
+<textarea id="productDetails"></textarea>
 
-<label>رابط خارجي للمنتج أو الشراء (اختياري)</label>
-<input id="productUrl" type="url" placeholder="https://...">
+<label>رابط خارجي للمنتج</label>
+<input id="productUrl" type="url">
+
+<div class="panel" style="background:#f8fafc">
+<h3>🏷️ خصم هذا المنتج</h3>
+
+<div class="form-check">
+<input id="productDiscountActive" type="checkbox">
+<label for="productDiscountActive">تفعيل الخصم على هذا المنتج</label>
+</div>
+
+<div class="two">
+<div>
+<label>نوع الخصم</label>
+<select id="productDiscountType">
+<option value="percentage">نسبة مئوية %</option>
+<option value="fixed">مبلغ ثابت بالجنيه</option>
+</select>
+</div>
+
+<div>
+<label>قيمة الخصم</label>
+<input id="productDiscountValue" type="number" min="0" step="0.01" value="0">
+</div>
+
+<div>
+<label>بداية العرض</label>
+<input id="productDiscountStart" type="datetime-local">
+</div>
+
+<div>
+<label>نهاية العرض</label>
+<input id="productDiscountEnd" type="datetime-local">
+</div>
+</div>
+
+<span class="form-hint">
+السعر الأساسي لا يتغير. يتم حساب سعر الخصم في المتجر.
+</span>
+</div>
 
 <div class="form-check">
 <input id="productActive" type="checkbox" checked>
@@ -167,7 +205,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <button class="primary" type="submit">حفظ المنتج</button>
 <button class="secondary" type="button" id="cancelProduct">إلغاء التعديل</button>
 </form>
-
 <div id="productMessage" class="message"></div>
 </div>
 
@@ -175,6 +212,84 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <h3>المنتجات الموجودة</h3>
 <button class="secondary small" id="refreshProducts">تحديث المنتجات</button>
 <div id="productsList">جاري التحميل...</div>
+</div>
+</section>
+
+<section id="discountsPage" class="hidden">
+<h2>🏷️ خصومات المنتجات</h2>
+<div class="panel">
+<p>عرض المنتجات التي لديها خصومات مضافة.</p>
+<button class="primary" id="refreshDiscounts">تحديث الخصومات</button>
+<div id="discountsList">جاري التحميل...</div>
+</div>
+</section>
+
+<section id="couponsPage" class="hidden">
+<h2>🎟️ إدارة كوبونات الخصم</h2>
+
+<div class="panel">
+<h3 id="couponFormTitle">إنشاء كوبون جديد</h3>
+
+<form id="couponForm">
+<input type="hidden" id="couponId">
+
+<label>كود الكوبون</label>
+<input id="couponCode" required maxlength="40" placeholder="SHARKIA20">
+
+<div class="two">
+<div>
+<label>نوع الخصم</label>
+<select id="couponType">
+<option value="percentage">نسبة مئوية %</option>
+<option value="fixed">مبلغ ثابت بالجنيه</option>
+</select>
+</div>
+
+<div>
+<label>قيمة الخصم</label>
+<input id="couponValue" type="number" min="0.01" step="0.01" required>
+</div>
+
+<div>
+<label>الحد الأدنى للطلب بالجنيه</label>
+<input id="couponMinOrder" type="number" min="0" step="0.01" value="0">
+</div>
+
+<div>
+<label>أقصى عدد مرات الاستخدام (0 = غير محدود)</label>
+<input id="couponMaxUses" type="number" min="0" step="1" value="0">
+</div>
+
+<div>
+<label>بداية صلاحية الكوبون</label>
+<input id="couponStart" type="datetime-local">
+</div>
+
+<div>
+<label>نهاية صلاحية الكوبون</label>
+<input id="couponEnd" type="datetime-local">
+</div>
+</div>
+
+<label>وصف الكوبون</label>
+<input id="couponDescription" placeholder="خصم للعملاء الجدد">
+
+<div class="form-check">
+<input id="couponActive" type="checkbox" checked>
+<label for="couponActive">الكوبون نشط</label>
+</div>
+
+<button class="primary" type="submit">حفظ الكوبون</button>
+<button class="secondary" type="button" id="cancelCoupon">إلغاء التعديل</button>
+</form>
+
+<div id="couponMessage" class="message"></div>
+</div>
+
+<div class="panel">
+<h3>الكوبونات الموجودة</h3>
+<button class="secondary small" id="refreshCoupons">تحديث الكوبونات</button>
+<div id="couponsList">جاري التحميل...</div>
 </div>
 </section>
 
@@ -190,7 +305,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <section id="merchantsPage" class="hidden">
 <h2>🏪 التجار</h2>
 <div class="panel">
-<p>عرض البيانات الموجودة في مجموعة merchants بقاعدة البيانات.</p>
+<p>عرض البيانات الموجودة في مجموعة merchants.</p>
 <div id="merchantsList">جاري التحميل...</div>
 </div>
 </section>
@@ -198,7 +313,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <section id="customersPage" class="hidden">
 <h2>👥 العملاء</h2>
 <div class="panel">
-<p>عرض البيانات الموجودة في مجموعة customers بقاعدة البيانات.</p>
+<p>عرض البيانات الموجودة في مجموعة customers.</p>
 <div id="customersList">جاري التحميل...</div>
 </div>
 </section>
@@ -228,26 +343,45 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
 const ADMIN_UID="yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
-
 const $=id=>document.getElementById(id);
-const PAGES=["home","products","orders","merchants","customers"];
+
+const PAGES=["home","products","discounts","coupons","orders","merchants","customers"];
 
 function msg(id,text,type="success"){
  const el=$(id);
- if(el){
-  el.textContent=text;
-  el.className="message "+type;
- }
+ if(el){el.textContent=text;el.className="message "+type;}
 }
 
 function safe(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
 function money(v){
  return Number(v||0).toLocaleString("ar-EG")+" ج.م";
+}
+
+function dateToInput(v){
+ if(!v)return "";
+ let d=v.toDate?v.toDate():(v.seconds?new Date(v.seconds*1000):new Date(v));
+ if(Number.isNaN(d.getTime()))return "";
+ const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ return local.toISOString().slice(0,16);
+}
+
+function inputToDate(v){
+ return v?firebase.firestore.Timestamp.fromDate(new Date(v)):null;
+}
+
+function dateLabel(v){
+ if(!v)return "غير محدد";
+ const d=v.toDate?v.toDate():(v.seconds?new Date(v.seconds*1000):new Date(v));
+ return Number.isNaN(d.getTime())?"غير محدد":d.toLocaleString("ar-EG");
+}
+
+function discountText(type,value){
+ return type==="fixed"?money(value):Number(value||0)+"%";
 }
 
 let selectedImageFile=null;
@@ -258,10 +392,9 @@ const SUPABASE_URL="https://fhvxsccyabyhkrdhucaw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_FSoDVqOi6FdxlPsvhFKBRw_6XKPU8Sa";
 
 async function uploadProductImage(file){
- if(!auth.currentUser)throw new Error("سجل الدخول إلى لوحة الإدارة أولاً.");
+ if(!auth.currentUser)throw new Error("سجل الدخول أولاً.");
 
  const allowed=["image/jpeg","image/png","image/webp","image/gif"];
-
  if(!allowed.includes(file.type))throw new Error("نوع الصورة غير مدعوم.");
  if(file.size>50*1024*1024)throw new Error("حجم الصورة أكبر من 50 ميجابايت.");
 
@@ -269,27 +402,31 @@ async function uploadProductImage(file){
  const formData=new FormData();
  formData.append("file",file);
 
- const response=await fetch(`${SUPABASE_URL}/functions/v1/admin-image-upload`,{
-  method:"POST",
-  headers:{
-   "apikey":SUPABASE_PUBLISHABLE_KEY,
-   "Authorization":`Bearer ${token}`
-  },
-  body:formData
- });
+ const response=await fetch(
+  `${SUPABASE_URL}/functions/v1/admin-image-upload`,
+  {
+   method:"POST",
+   headers:{
+    "apikey":SUPABASE_PUBLISHABLE_KEY,
+    "Authorization":`Bearer ${token}`
+   },
+   body:formData
+  }
+ );
 
  let result={};
- try{result=await response.json();}catch(_){}
+ try{result=await response.json();}catch(e){}
 
  if(!response.ok||!result.url){
-  throw new Error(result.error||`فشل رفع الصورة (${response.status}).`);
+  throw new Error(result.error||"فشل رفع الصورة.");
  }
 
  return result.url;
 }
 
+/* معاينة صورة المنتج */
 $("productImageFile").addEventListener("change",e=>{
- selectedImageFile=e.target.files&&e.target.files[0]||null;
+ selectedImageFile=e.target.files?.[0]||null;
  const box=$("imagePreview");
  box.innerHTML="";
 
@@ -305,7 +442,7 @@ $("productImageFile").addEventListener("change",e=>{
  if(!allowed.includes(selectedImageFile.type)){
   selectedImageFile=null;
   e.target.value="";
-  msg("productMessage","نوع الملف غير مدعوم. اختر JPG أو PNG أو WEBP أو GIF.","error");
+  msg("productMessage","نوع الصورة غير مدعوم.","error");
   return;
  }
 
@@ -319,12 +456,11 @@ $("productImageFile").addEventListener("change",e=>{
  previewObjectUrl=URL.createObjectURL(selectedImageFile);
 
  box.innerHTML=`
-  <img src="${previewObjectUrl}" alt="معاينة الصورة"
-  style="width:130px;height:130px;object-fit:cover;border-radius:12px;border:1px solid #ddd">
+ <img src="${previewObjectUrl}" style="width:130px;height:130px;object-fit:cover;border-radius:12px">
  `;
 });
 
-/* التنقل بين الصفحات */
+/* التنقل */
 function showPage(page){
  if(!PAGES.includes(page))return;
 
@@ -335,11 +471,9 @@ function showPage(page){
   b.classList.toggle("active",b.dataset.page===page);
  });
 
- if(page==="products"){
-  loadCategories();
-  loadProducts();
- }
-
+ if(page==="products"){loadCategories();loadProducts();}
+ if(page==="discounts")loadDiscounts();
+ if(page==="coupons")loadCoupons();
  if(page==="orders")loadOrders();
  if(page==="merchants")loadSimple("merchants","merchantsList");
  if(page==="customers")loadSimple("customers","customersList");
@@ -385,41 +519,32 @@ auth.onAuthStateChanged(async user=>{
  await loadCategories();
  await loadDashboard();
  await loadProducts();
+ await loadCoupons();
 });
 
-/* لوحة التحكم */
+/* الرئيسية */
 async function loadDashboard(){
  try{
-  const [p,c,o]=await Promise.all([
+  const [p,c,o,k]=await Promise.all([
    db.collection("products").get(),
    db.collection("categories").get(),
-   db.collection("orders").get()
+   db.collection("orders").get(),
+   db.collection("coupons").get()
   ]);
 
   $("productCount").textContent=p.size;
-
-  const validCount=c.docs.filter(doc=>{
-   const d=doc.data()||{};
-   return !!String(d.name||d.categoryName||d.category||d.title||"").trim();
-  }).length;
-
-  $("categoryCount").textContent=validCount;
+  $("categoryCount").textContent=c.size;
   $("orderCount").textContent=o.size;
-
- }catch(err){
-  console.error(err);
- }
+  $("couponCount").textContent=k.size;
+ }catch(err){console.error(err);}
 }
 
-/*
- تحميل أقسام المتجر الموجودة بالفعل فقط.
- لا يتم إنشاء أقسام افتراضية أو إضافة أقسام جديدة من لوحة المنتجات.
-*/
+/* تحميل الأقسام الموجودة */
 async function loadCategories(){
  const select=$("productCategory");
  const previousValue=select.value;
 
- select.innerHTML='<option value="">جاري تحميل أقسام المتجر...</option>';
+ select.innerHTML='<option value="">جاري تحميل الأقسام...</option>';
 
  try{
   const snap=await db.collection("categories").get();
@@ -427,51 +552,108 @@ async function loadCategories(){
 
   snap.forEach(doc=>{
    const d=doc.data()||{};
-   const name=String(
-    d.name||d.categoryName||d.category||d.title||""
-   ).trim();
-
-   if(!name)return;
-
-   categoriesCache.push({
-    id:doc.id,
-    name:name,
-    active:d.active!==false
-   });
+   const name=String(d.name||d.categoryName||d.category||d.title||"").trim();
+   if(name)categoriesCache.push({id:doc.id,name,active:d.active!==false});
   });
 
-  const activeCategories=categoriesCache.filter(c=>c.active);
-
+  const active=categoriesCache.filter(c=>c.active);
   select.innerHTML='<option value="">اختر القسم</option>';
 
-  activeCategories.forEach(category=>{
+  active.forEach(c=>{
    const option=document.createElement("option");
-   option.value=category.id;
-   option.textContent=category.name;
+   option.value=c.id;
+   option.textContent=c.name;
    select.appendChild(option);
   });
 
-  if(activeCategories.length===0){
-   select.innerHTML='<option value="">لا توجد أقسام نشطة في المتجر</option>';
+  if(!active.length){
+   select.innerHTML='<option value="">لا توجد أقسام نشطة</option>';
    select.disabled=true;
-   msg("productMessage","لا توجد أقسام نشطة في المتجر. أضف أو فعّل قسمًا من مصدر إدارة أقسام المتجر.","error");
+   msg("productMessage","لا توجد أقسام نشطة في قاعدة البيانات.","error");
   }else{
    select.disabled=false;
-
-   if(previousValue&&activeCategories.some(c=>c.id===previousValue)){
-    select.value=previousValue;
-   }
+   if(active.some(c=>c.id===previousValue))select.value=previousValue;
   }
 
  }catch(err){
-  console.error("Categories error:",err);
-  select.innerHTML='<option value="">تعذر تحميل أقسام المتجر</option>';
+  select.innerHTML='<option value="">تعذر تحميل الأقسام</option>';
   select.disabled=true;
-  msg("productMessage","تعذر تحميل الأقسام: "+err.message,"error");
+  msg("productMessage",err.message,"error");
  }
 }
 
-/* تحميل المنتجات */
+/* هل الخصم ساري الآن؟ */
+function isDiscountActive(d){
+ if(d.discountActive!==true)return false;
+
+ const now=Date.now();
+ const start=d.discountStartAt?
+  (d.discountStartAt.toDate?d.discountStartAt.toDate().getTime():new Date(d.discountStartAt).getTime()):0;
+
+ const end=d.discountEndAt?
+  (d.discountEndAt.toDate?d.discountEndAt.toDate().getTime():new Date(d.discountEndAt).getTime()):Infinity;
+
+ return now>=start&&now<=end&&Number(d.discountValue)>0;
+}
+
+/* عرض المنتجات */
+function productCard(doc,d){
+ const item=document.createElement("div");
+ item.className="item";
+
+ const image=d.imageUrl||d.image||"";
+ const category=categoriesCache.find(c=>c.id===d.categoryId);
+ const categoryName=category?.name||d.categoryName||d.category||"غير محدد";
+
+ let discount="";
+
+ if(d.discountActive){
+  discount=isDiscountActive(d)
+   ?`<p><span class="badge">خصم ${safe(discountText(d.discountType,d.discountValue))}</span></p>`
+   :`<p><span class="badge off">خصم غير سارٍ حالياً</span></p>`;
+ }
+
+ item.innerHTML=`
+ <img src="${safe(image)}" onerror="this.style.display='none'">
+ <div class="item-info">
+ <strong>${safe(d.name||"منتج بدون اسم")}</strong>
+ <p>السعر الأساسي: ${money(d.price)}</p>
+ ${discount}
+ <p>القسم: ${safe(categoryName)}</p>
+ <p>${d.active===false?'<span class="badge off">غير متاح</span>':'<span class="badge">متاح للبيع</span>'}</p>
+ <p>${d.showOnHome===false?'غير ظاهر في الرئيسية':'ظاهر في الرئيسية'}</p>
+ </div>
+ <div class="actions">
+ <button class="primary small" data-edit>تعديل</button>
+ <button class="secondary small" data-toggle>${d.active===false?"تفعيل":"إيقاف"}</button>
+ <button class="danger small" data-delete>حذف</button>
+ </div>`;
+
+ item.querySelector("[data-edit]").onclick=()=>editProduct(doc.id,d);
+
+ item.querySelector("[data-toggle]").onclick=async()=>{
+  try{
+   await db.collection("products").doc(doc.id).update({
+    active:d.active===false,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   await loadProducts();
+   await loadDashboard();
+  }catch(err){alert(err.message);}
+ };
+
+ item.querySelector("[data-delete]").onclick=async()=>{
+  if(!confirm("هل أنت متأكد من حذف المنتج؟"))return;
+  try{
+   await db.collection("products").doc(doc.id).delete();
+   await loadProducts();
+   await loadDashboard();
+  }catch(err){alert(err.message);}
+ };
+
+ return item;
+}
+
 async function loadProducts(){
  const list=$("productsList");
  list.textContent="جاري تحميل المنتجات...";
@@ -486,66 +668,7 @@ async function loadProducts(){
   }
 
   snap.forEach(doc=>{
-   const d=doc.data()||{};
-   const item=document.createElement("div");
-   item.className="item";
-
-   const image=d.imageUrl||d.image||"";
-   const category=categoriesCache.find(c=>c.id===d.categoryId);
-   const categoryName=category?.name||d.categoryName||d.category||"غير محدد";
-
-   item.innerHTML=`
-    <img src="${safe(image)}" onerror="this.style.display='none'" alt="">
-    <div class="item-info">
-     <strong>${safe(d.name||"منتج بدون اسم")}</strong>
-     <p>${money(d.price)}</p>
-     <p>القسم: ${safe(categoryName)}</p>
-     <p>${d.active===false?
-      '<span class="badge off">غير متاح</span>':
-      '<span class="badge">متاح للبيع</span>'}</p>
-     <p>${d.showOnHome===false?'غير ظاهر في الرئيسية':'ظاهر في الرئيسية'}</p>
-    </div>
-    <div class="actions">
-     <button class="primary small" data-action="edit">تعديل</button>
-     <button class="secondary small" data-action="toggle">
-      ${d.active===false?"تفعيل":"إيقاف"}
-     </button>
-     <button class="danger small" data-action="delete">حذف</button>
-    </div>
-   `;
-
-   item.querySelector('[data-action="edit"]').onclick=()=>{
-    editProduct(doc.id,d);
-   };
-
-   item.querySelector('[data-action="toggle"]').onclick=async()=>{
-    try{
-     await db.collection("products").doc(doc.id).update({
-      active:d.active===false?true:false,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-     });
-
-     await loadProducts();
-     await loadDashboard();
-
-    }catch(err){
-     alert("تعذر تحديث المنتج: "+err.message);
-    }
-   };
-
-   item.querySelector('[data-action="delete"]').onclick=async()=>{
-    if(!confirm("هل أنت متأكد من حذف المنتج؟"))return;
-
-    try{
-     await db.collection("products").doc(doc.id).delete();
-     await loadProducts();
-     await loadDashboard();
-    }catch(err){
-     alert("تعذر حذف المنتج: "+err.message);
-    }
-   };
-
-   list.appendChild(item);
+   list.appendChild(productCard(doc,doc.data()||{}));
   });
 
  }catch(err){
@@ -560,16 +683,8 @@ function editProduct(id,d){
  $("productPrice").value=d.price??"";
 
  const categoryId=d.categoryId||"";
- const categoryExists=categoriesCache.some(c=>c.id===categoryId&&c.active);
-
- if(categoryExists){
-  $("productCategory").value=categoryId;
- }else{
-  $("productCategory").value="";
-  if(categoryId){
-   msg("productMessage","القسم السابق لهذا المنتج غير موجود أو غير نشط. اختر قسمًا نشطًا قبل حفظ التعديل.","error");
-  }
- }
+ const exists=categoriesCache.some(c=>c.id===categoryId&&c.active);
+ $("productCategory").value=exists?categoryId:"";
 
  $("productShowOnHome").checked=d.showOnHome!==false;
  $("productDescription").value=d.description||"";
@@ -586,23 +701,30 @@ function editProduct(id,d){
  selectedImageFile=null;
  $("imagePreview").innerHTML="";
 
- $("productFormTitle").textContent="تعديل المنتج";
+ $("productDiscountActive").checked=d.discountActive===true;
+ $("productDiscountType").value=d.discountType||"percentage";
+ $("productDiscountValue").value=d.discountValue??0;
+ $("productDiscountStart").value=dateToInput(d.discountStartAt);
+ $("productDiscountEnd").value=dateToInput(d.discountEndAt);
 
+ $("productFormTitle").textContent="تعديل المنتج";
+ showPage("products");
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* إعادة نموذج المنتج */
 function resetProductForm(){
  $("productForm").reset();
-
  $("productId").value="";
  $("productShowOnHome").checked=true;
  $("productActive").checked=true;
-
+ $("productDiscountActive").checked=false;
+ $("productDiscountValue").value=0;
+ $("productDiscountType").value="percentage";
  $("productFormTitle").textContent="إضافة منتج جديد";
  $("productImageFile").value="";
  $("imagePreview").innerHTML="";
  $("productMessage").textContent="";
-
  selectedImageFile=null;
 
  if(previewObjectUrl){
@@ -611,9 +733,9 @@ function resetProductForm(){
  }
 }
 
-$("cancelProduct").addEventListener("click",resetProductForm);
+$("cancelProduct").onclick=resetProductForm;
 
-/* حفظ المنتج وربطه بالقسم الموجود في المتجر */
+/* حفظ المنتج */
 $("productForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -627,35 +749,43 @@ $("productForm").addEventListener("submit",async e=>{
   return;
  }
 
- if(!categoryId){
-  msg("productMessage","يجب اختيار قسم من أقسام المتجر الموجودة.","error");
-  return;
- }
-
- const category=categoriesCache.find(c=>c.id===categoryId);
-
+ const category=categoriesCache.find(c=>c.id===categoryId&&c.active);
  if(!category){
-  msg("productMessage","القسم المختار غير موجود. حدّث الأقسام وحاول مرة أخرى.","error");
+  msg("productMessage","اختر قسماً نشطاً من الأقسام الموجودة.","error");
   return;
  }
 
- if(!category.active){
-  msg("productMessage","هذا القسم غير نشط. اختر قسمًا نشطًا آخر.","error");
+ const discountActive=$("productDiscountActive").checked;
+ const discountType=$("productDiscountType").value;
+ const discountValue=Number($("productDiscountValue").value)||0;
+ const start=$("productDiscountStart").value;
+ const end=$("productDiscountEnd").value;
+
+ if(discountActive&&discountValue<=0){
+  msg("productMessage","أدخل قيمة خصم أكبر من صفر.","error");
   return;
  }
 
- const categoryName=category.name;
- const saveButton=$("productForm").querySelector('[type="submit"]');
+ if(discountActive&&discountType==="percentage"&&discountValue>100){
+  msg("productMessage","نسبة الخصم لا يمكن أن تتجاوز 100%.","error");
+  return;
+ }
 
- saveButton.disabled=true;
- saveButton.textContent="جاري الحفظ...";
+ if(start&&end&&new Date(end)<=new Date(start)){
+  msg("productMessage","نهاية العرض يجب أن تكون بعد بدايته.","error");
+  return;
+ }
+
+ const button=$("productForm").querySelector('[type="submit"]');
+ button.disabled=true;
+ button.textContent="جاري الحفظ...";
 
  try{
   const p={
    name,
    price,
    categoryId,
-   categoryName,
+   categoryName:category.name,
    description:$("productDescription").value.trim(),
    brand:$("productBrand").value.trim(),
    rating:Number($("productRating").value)||0,
@@ -665,11 +795,18 @@ $("productForm").addEventListener("submit",async e=>{
    productUrl:$("productUrl").value.trim(),
    active:$("productActive").checked,
    showOnHome:$("productShowOnHome").checked,
+
+   discountActive,
+   discountType,
+   discountValue,
+   discountStartAt:inputToDate(start),
+   discountEndAt:inputToDate(end),
+
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   };
 
   if(selectedImageFile){
-   msg("productMessage","جاري رفع صورة المنتج...");
+   msg("productMessage","جاري رفع الصورة...");
    const imageUrl=await uploadProductImage(selectedImageFile);
    p.image=imageUrl;
    p.imageUrl=imageUrl;
@@ -693,23 +830,271 @@ $("productForm").addEventListener("submit",async e=>{
   resetProductForm();
   await loadCategories();
   await loadProducts();
+  await loadDiscounts();
   await loadDashboard();
 
  }catch(err){
-  console.error(err);
-  msg("productMessage","حدث خطأ أثناء الحفظ: "+err.message,"error");
+  msg("productMessage","حدث خطأ: "+err.message,"error");
  }finally{
-  saveButton.disabled=false;
-  saveButton.textContent="حفظ المنتج";
+  button.disabled=false;
+  button.textContent="حفظ المنتج";
  }
 });
 
-$("refreshProducts").addEventListener("click",async()=>{
+$("refreshProducts").onclick=async()=>{
  await loadCategories();
  await loadProducts();
+};
+
+/* صفحة الخصومات */
+async function loadDiscounts(){
+ const list=$("discountsList");
+ list.textContent="جاري تحميل الخصومات...";
+
+ try{
+  const snap=await db.collection("products").get();
+  list.innerHTML="";
+  let count=0;
+
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   if(!d.discountActive)return;
+   count++;
+
+   const row=document.createElement("div");
+   row.className="item";
+
+   row.innerHTML=`
+   <div class="item-info">
+   <strong>${safe(d.name||"منتج")}</strong>
+   <p>السعر الأساسي: ${money(d.price)}</p>
+   <p>الخصم: ${safe(discountText(d.discountType,d.discountValue))}</p>
+   <p>البداية: ${safe(dateLabel(d.discountStartAt))}</p>
+   <p>النهاية: ${safe(dateLabel(d.discountEndAt))}</p>
+   <p>${isDiscountActive(d)?'<span class="badge">الخصم سارٍ الآن</span>':'<span class="badge off">غير سارٍ حالياً أو مجدول</span>'}</p>
+   </div>
+   <div class="actions">
+   <button class="primary small">تعديل</button>
+   <button class="danger small">إيقاف الخصم</button>
+   </div>`;
+
+   row.querySelector(".primary").onclick=async()=>{
+    await loadCategories();
+    editProduct(doc.id,d);
+   };
+
+   row.querySelector(".danger").onclick=async()=>{
+    if(!confirm("إيقاف الخصم عن هذا المنتج؟"))return;
+
+    try{
+     await db.collection("products").doc(doc.id).update({
+      discountActive:false,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+     });
+     await loadDiscounts();
+     await loadProducts();
+    }catch(err){alert(err.message);}
+   };
+
+   list.appendChild(row);
+  });
+
+  if(!count)list.innerHTML='<div class="empty">لا توجد خصومات مضافة.</div>';
+
+ }catch(err){
+  list.textContent="تعذر تحميل الخصومات: "+err.message;
+ }
+}
+
+$("refreshDiscounts").onclick=loadDiscounts;
+
+/* الكوبونات */
+function resetCouponForm(){
+ $("couponForm").reset();
+ $("couponId").value="";
+ $("couponMaxUses").value=0;
+ $("couponMinOrder").value=0;
+ $("couponActive").checked=true;
+ $("couponFormTitle").textContent="إنشاء كوبون جديد";
+ $("couponMessage").textContent="";
+}
+
+$("cancelCoupon").onclick=resetCouponForm;
+
+$("couponCode").addEventListener("input",e=>{
+ e.target.value=e.target.value.toUpperCase().replace(/\s+/g,"");
 });
 
-/* إدارة الطلبات */
+$("couponForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const id=$("couponId").value;
+ const code=$("couponCode").value.trim().toUpperCase();
+ const type=$("couponType").value;
+ const value=Number($("couponValue").value);
+ const minOrder=Number($("couponMinOrder").value)||0;
+ const maxUses=Number($("couponMaxUses").value)||0;
+ const start=$("couponStart").value;
+ const end=$("couponEnd").value;
+
+ if(!/^[A-Z0-9_-]{3,40}$/.test(code)){
+  msg("couponMessage","الكود يجب أن يكون من 3 إلى 40 حرفاً أو رقماً.","error");
+  return;
+ }
+
+ if(!Number.isFinite(value)||value<=0){
+  msg("couponMessage","أدخل قيمة خصم صحيحة.","error");
+  return;
+ }
+
+ if(type==="percentage"&&value>100){
+  msg("couponMessage","نسبة الخصم لا يمكن أن تتجاوز 100%.","error");
+  return;
+ }
+
+ if(start&&end&&new Date(end)<=new Date(start)){
+  msg("couponMessage","تاريخ النهاية يجب أن يكون بعد البداية.","error");
+  return;
+ }
+
+ const button=$("couponForm").querySelector('[type="submit"]');
+ button.disabled=true;
+ button.textContent="جاري الحفظ...";
+
+ try{
+  const existing=await db.collection("coupons").where("code","==",code).get();
+
+  if(existing.docs.some(doc=>doc.id!==id)){
+   msg("couponMessage","هذا الكود موجود بالفعل. اختر كوداً آخر.","error");
+   return;
+  }
+
+  const data={
+   code,
+   type,
+   value,
+   minOrder,
+   maxUses,
+   active:$("couponActive").checked,
+   startAt:inputToDate(start),
+   endAt:inputToDate(end),
+   description:$("couponDescription").value.trim(),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  if(id){
+   const old=await db.collection("coupons").doc(id).get();
+   data.usedCount=Number((old.data()||{}).usedCount)||0;
+
+   await db.collection("coupons").doc(id).update(data);
+   msg("couponMessage","تم تحديث الكوبون.");
+  }else{
+   data.usedCount=0;
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+
+   await db.collection("coupons").add(data);
+   msg("couponMessage","تم إنشاء الكوبون بنجاح.");
+  }
+
+  resetCouponForm();
+  await loadCoupons();
+  await loadDashboard();
+
+ }catch(err){
+  msg("couponMessage","تعذر حفظ الكوبون: "+err.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="حفظ الكوبون";
+ }
+});
+
+function editCoupon(id,d){
+ $("couponId").value=id;
+ $("couponCode").value=d.code||"";
+ $("couponType").value=d.type||"percentage";
+ $("couponValue").value=d.value??"";
+ $("couponMinOrder").value=d.minOrder??0;
+ $("couponMaxUses").value=d.maxUses??0;
+ $("couponStart").value=dateToInput(d.startAt);
+ $("couponEnd").value=dateToInput(d.endAt);
+ $("couponDescription").value=d.description||"";
+ $("couponActive").checked=d.active!==false;
+ $("couponFormTitle").textContent="تعديل الكوبون";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function loadCoupons(){
+ const list=$("couponsList");
+ list.textContent="جاري تحميل الكوبونات...";
+
+ try{
+  const snap=await db.collection("coupons").get();
+  list.innerHTML="";
+
+  if(snap.empty){
+   list.innerHTML='<div class="empty">لا توجد كوبونات حتى الآن.</div>';
+   return;
+  }
+
+  snap.forEach(doc=>{
+   const d=doc.data()||{};
+   const used=Number(d.usedCount)||0;
+   const max=Number(d.maxUses)||0;
+
+   const row=document.createElement("div");
+   row.className="item";
+
+   row.innerHTML=`
+   <div class="item-info">
+   <strong style="font-size:18px">${safe(d.code||doc.id)}</strong>
+   <p>الخصم: ${safe(discountText(d.type,d.value))}</p>
+   <p>الحد الأدنى للطلب: ${money(d.minOrder)}</p>
+   <p>مرات الاستخدام: ${used} / ${max===0?"غير محدود":max}</p>
+   <p>البداية: ${safe(dateLabel(d.startAt))}</p>
+   <p>النهاية: ${safe(dateLabel(d.endAt))}</p>
+   <p>${d.active===false?'<span class="badge off">متوقف</span>':'<span class="badge">نشط</span>'}</p>
+   </div>
+   <div class="actions">
+   <button class="primary small" data-edit>تعديل</button>
+   <button class="secondary small" data-toggle>${d.active===false?"تفعيل":"إيقاف"}</button>
+   <button class="danger small" data-delete>حذف</button>
+   </div>`;
+
+   row.querySelector("[data-edit]").onclick=()=>editCoupon(doc.id,d);
+
+   row.querySelector("[data-toggle]").onclick=async()=>{
+    try{
+     await db.collection("coupons").doc(doc.id).update({
+      active:d.active===false,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+     });
+     await loadCoupons();
+     await loadDashboard();
+    }catch(err){alert(err.message);}
+   };
+
+   row.querySelector("[data-delete]").onclick=async()=>{
+    if(!confirm("هل تريد حذف الكوبون؟"))return;
+
+    try{
+     await db.collection("coupons").doc(doc.id).delete();
+     await loadCoupons();
+     await loadDashboard();
+    }catch(err){alert(err.message);}
+   };
+
+   list.appendChild(row);
+  });
+
+ }catch(err){
+  list.textContent="تعذر تحميل الكوبونات: "+err.message;
+ }
+}
+
+$("refreshCoupons").onclick=loadCoupons;
+
+/* الطلبات */
 async function loadOrders(){
  const list=$("ordersList");
  list.textContent="جاري تحميل الطلبات...";
@@ -733,24 +1118,26 @@ async function loadOrders(){
    const status=d.status||"جديد";
    const total=d.total??d.totalPrice??d.amount??0;
 
+   const coupon=d.coupon&&d.coupon.code
+    ?`<p>الكوبون: ${safe(d.coupon.code)} — الخصم: ${money(d.couponDiscount||0)}</p>`
+    :"";
+
    item.innerHTML=`
-    <h3>طلب رقم: ${safe(doc.id)}</h3>
-    <p>العميل: ${safe(customer)}</p>
-    <p>الهاتف: ${safe(phone)}</p>
-    <p>الإجمالي: ${money(total)}</p>
-    <p>الحالة: <strong>${safe(status)}</strong></p>
-
-    <label>تحديث حالة الطلب</label>
-    <select class="orderStatus">
-     <option value="جديد">جديد</option>
-     <option value="قيد التجهيز">قيد التجهيز</option>
-     <option value="تم الشحن">تم الشحن</option>
-     <option value="مكتمل">مكتمل</option>
-     <option value="ملغي">ملغي</option>
-    </select>
-
-    <button class="primary small saveStatus">حفظ الحالة</button>
-   `;
+   <h3>طلب رقم: ${safe(doc.id)}</h3>
+   <p>العميل: ${safe(customer)}</p>
+   <p>الهاتف: ${safe(phone)}</p>
+   <p>الإجمالي: ${money(total)}</p>
+   ${coupon}
+   <p>الحالة: <strong>${safe(status)}</strong></p>
+   <label>تحديث حالة الطلب</label>
+   <select class="orderStatus">
+   <option value="جديد">جديد</option>
+   <option value="قيد التجهيز">قيد التجهيز</option>
+   <option value="تم الشحن">تم الشحن</option>
+   <option value="مكتمل">مكتمل</option>
+   <option value="ملغي">ملغي</option>
+   </select>
+   <button class="primary small saveStatus">حفظ الحالة</button>`;
 
    const select=item.querySelector(".orderStatus");
    select.value=status;
@@ -766,9 +1153,7 @@ async function loadOrders(){
      await loadOrders();
      await loadDashboard();
 
-    }catch(err){
-     alert("تعذر تحديث الطلب: "+err.message);
-    }
+    }catch(err){alert(err.message);}
    };
 
    list.appendChild(item);
@@ -779,7 +1164,7 @@ async function loadOrders(){
  }
 }
 
-$("refreshOrders").addEventListener("click",loadOrders);
+$("refreshOrders").onclick=loadOrders;
 
 /* التجار والعملاء */
 async function loadSimple(collectionId,targetId){
@@ -803,12 +1188,11 @@ async function loadSimple(collectionId,targetId){
    const title=d.name||d.fullName||d.displayName||d.email||"بدون اسم";
 
    item.innerHTML=`
-    <div class="item-info">
-     <strong>${safe(title)}</strong>
-     <p>${safe(d.email||d.phone||"")}</p>
-     <p>رقم السجل: ${safe(doc.id)}</p>
-    </div>
-   `;
+   <div class="item-info">
+   <strong>${safe(title)}</strong>
+   <p>${safe(d.email||d.phone||"")}</p>
+   <p>رقم السجل: ${safe(doc.id)}</p>
+   </div>`;
 
    target.appendChild(item);
   });
@@ -820,11 +1204,8 @@ async function loadSimple(collectionId,targetId){
 
 /* تسجيل الخروج */
 $("logoutBtn").addEventListener("click",async()=>{
- try{
-  await auth.signOut();
- }catch(err){
-  alert("تعذر تسجيل الخروج: "+err.message);
- }
+ try{await auth.signOut();}
+ catch(err){alert("تعذر تسجيل الخروج: "+err.message);}
 });
 </script>
 
