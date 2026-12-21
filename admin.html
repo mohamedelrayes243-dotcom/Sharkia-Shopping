@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -44,6 +45,9 @@ th{background:#f0fdf4}
 .badge.off{background:#fee2e2;color:#991b1b}
 #app{display:none}
 footer{text-align:center;color:#888;padding:25px;font-size:12px}
+.form-check{display:flex;align-items:center;gap:9px;margin:12px 0;padding:11px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:9px}
+.form-check input{width:auto;margin:0}
+.form-hint{display:block;color:#6b7280;font-size:12px;margin:-5px 0 12px}
 @media(max-width:600px){
 header h2{font-size:17px}
 .container{padding:10px}
@@ -118,9 +122,14 @@ header h2{font-size:17px}
 <option value="">اختر القسم</option>
 </select>
 
+<div class="form-check">
+<input id="productShowOnHome" type="checkbox" checked>
+<label for="productShowOnHome">⭐ عرض المنتج في الشاشة الرئيسية</label>
+</div>
+<span class="form-hint">عند إلغاء الاختيار سيظل المنتج داخل قسمه، لكنه لن يظهر في الرئيسية.</span>
+
 <label>رفع صورة من الجهاز</label>
 <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-
 <div id="imagePreview" style="margin:8px 0"></div>
 
 <label>أو رابط صورة مباشر</label>
@@ -147,10 +156,10 @@ header h2{font-size:17px}
 <label>رابط خارجي للمنتج أو الشراء (اختياري)</label>
 <input id="productUrl" type="url" placeholder="https://...">
 
-<label>
-<input id="productActive" type="checkbox" checked style="width:auto">
-المنتج متاح للبيع
-</label>
+<div class="form-check">
+<input id="productActive" type="checkbox" checked>
+<label for="productActive">المنتج متاح للبيع</label>
+</div>
 
 <button class="primary" type="submit">حفظ المنتج</button>
 <button class="secondary" type="button" id="cancelProduct">إلغاء التعديل</button>
@@ -172,8 +181,8 @@ header h2{font-size:17px}
 <h3>إضافة قسم</h3>
 <form id="categoryForm">
 <input id="categoryName" required placeholder="اسم القسم">
-<label>
-<input id="categoryActive" type="checkbox" checked style="width:auto">
+<label class="form-check">
+<input id="categoryActive" type="checkbox" checked>
 القسم نشط
 </label>
 <button class="primary" type="submit">إضافة القسم</button>
@@ -405,345 +414,318 @@ $("logoutBtn").classList.remove("hidden");
 
 await loadDashboard();
 });
+</script>
 
-$("logoutBtn").onclick=()=>auth.signOut();
-
+<script>
 async function loadDashboard(){
 try{
-const r=await Promise.all([
+const [p,c,o]=await Promise.all([
 db.collection("products").get(),
 db.collection("categories").get(),
 db.collection("orders").get()
 ]);
 
-$("productCount").textContent=r[0].size;
-$("categoryCount").textContent=r[1].size;
-$("orderCount").textContent=r[2].size;
+$("productCount").textContent=p.size;
+$("categoryCount").textContent=c.size;
+$("orderCount").textContent=o.size;
 
-}catch(e){
-console.error(e);
+}catch(err){
+console.error(err);
 }
 }
 
 async function loadCategories(){
 
-const box=$("categoriesList");
-box.textContent="جاري تحميل الأقسام...";
-
 try{
-
 const snap=await db.collection("categories").get();
-
-box.innerHTML="";
-
 const select=$("productCategory");
+const current=select.value;
+
 select.innerHTML='<option value="">اختر القسم</option>';
 
-if(snap.empty){
-box.textContent="لا توجد أقسام حتى الآن";
-return;
-}
+const list=$("categoriesList");
+list.innerHTML="";
 
 snap.forEach(doc=>{
-
 const d=doc.data();
-const name=d.name||"قسم بدون اسم";
 
-const op=document.createElement("option");
-op.value=doc.id;
-op.textContent=name;
-select.append(op);
+const option=document.createElement("option");
+option.value=doc.id;
+option.textContent=d.name||"قسم بدون اسم";
+select.appendChild(option);
 
 const item=document.createElement("div");
 item.className="item";
 
 item.innerHTML=`
 <div class="item-info">
-<strong>${safe(name)}</strong>
+<strong>${safe(d.name||"قسم بدون اسم")}</strong>
 <p>${d.active===false?"غير نشط":"نشط"}</p>
 </div>
 <div class="actions">
-<button class="small ${d.active===false?"primary":"secondary"}">
-${d.active===false?"تفعيل":"إيقاف"}
-</button>
-<button class="small danger">حذف</button>
+<button class="secondary small" data-action="toggle">${d.active===false?"تفعيل":"إيقاف"}</button>
+<button class="danger small" data-action="delete">حذف</button>
 </div>
 `;
 
-const bs=item.querySelectorAll("button");
-
-bs[0].onclick=async()=>{
+item.querySelector('[data-action="toggle"]').onclick=async()=>{
 try{
 await db.collection("categories").doc(doc.id).update({
-active:d.active===false
+active:d.active===false?true:false
 });
 await loadCategories();
 await loadDashboard();
 }catch(e){
-msg("categoryMessage",e.message,"error");
+alert("تعذر تحديث القسم: "+e.message);
 }
 };
 
-bs[1].onclick=async()=>{
+item.querySelector('[data-action="delete"]').onclick=async()=>{
 if(!confirm("هل تريد حذف هذا القسم؟"))return;
-
 try{
 await db.collection("categories").doc(doc.id).delete();
 await loadCategories();
 await loadDashboard();
-msg("categoryMessage","تم حذف القسم");
 }catch(e){
-msg("categoryMessage",e.message,"error");
+alert("تعذر حذف القسم: "+e.message);
 }
 };
 
-box.append(item);
-
+list.appendChild(item);
 });
 
-}catch(e){
-box.textContent="تعذر تحميل الأقسام: "+e.message;
+if(current)select.value=current;
+
+}catch(err){
+console.error(err);
+$("categoriesList").textContent="تعذر تحميل الأقسام: "+err.message;
 }
 }
 
-$("categoryForm").onsubmit=async e=>{
+$("categoryForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
-try{
+const name=$("categoryName").value.trim();
+if(!name)return;
 
+try{
 await db.collection("categories").add({
-name:$("categoryName").value.trim(),
+name,
 active:$("categoryActive").checked,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
 
-$("categoryName").value="";
+$("categoryForm").reset();
 $("categoryActive").checked=true;
 
 msg("categoryMessage","تمت إضافة القسم بنجاح");
-
 await loadCategories();
 await loadDashboard();
 
-}catch(e){
-msg("categoryMessage",e.message,"error");
+}catch(err){
+msg("categoryMessage","حدث خطأ: "+err.message,"error");
 }
-};async function loadProducts(){
+});
 
-const box=$("productsList");
-box.textContent="جاري تحميل المنتجات...";
+async function loadProducts(){
+
+const list=$("productsList");
+list.textContent="جاري تحميل المنتجات...";
 
 try{
-
 const snap=await db.collection("products").get();
 
-box.innerHTML="";
+list.innerHTML="";
 
 if(snap.empty){
-box.textContent="لا توجد منتجات حتى الآن";
+list.textContent="لا توجد منتجات حتى الآن.";
 return;
 }
 
 snap.forEach(doc=>{
-
 const d=doc.data();
-const img=d.image||d.imageUrl||"";
 
 const item=document.createElement("div");
 item.className="item";
 
+const image=d.imageUrl||d.image||"";
+
 item.innerHTML=`
-<img src="${safe(img)}" alt="صورة المنتج" onerror="this.style.display='none'">
+<img src="${safe(image)}" onerror="this.style.display='none'" alt="">
+
 <div class="item-info">
 <strong>${safe(d.name||"منتج بدون اسم")}</strong>
 <p>${money(d.price)}</p>
-<p>${safe(d.description||"")}</p>
-<span class="badge ${d.active===false?"off":""}">
-${d.active===false?"غير متاح":"متاح"}
-</span>
+<p>القسم: ${safe(d.categoryName||d.categoryId||"غير محدد")}</p>
+<p>${d.active===false?'<span class="badge off">غير متاح</span>':'<span class="badge">متاح للبيع</span>'}</p>
+<p>${d.showOnHome===false?'غير ظاهر في الرئيسية':'ظاهر في الرئيسية'}</p>
 </div>
+
 <div class="actions">
-<button class="small primary">تعديل</button>
-<button class="small secondary">${d.active===false?"تفعيل":"إيقاف"}</button>
-<button class="small danger">حذف</button>
+<button class="primary small" data-action="edit">تعديل</button>
+<button class="secondary small" data-action="toggle">${d.active===false?"تفعيل":"إيقاف"}</button>
+<button class="danger small" data-action="delete">حذف</button>
 </div>
 `;
 
-const bs=item.querySelectorAll("button");
+item.querySelector('[data-action="edit"]').onclick=()=>{
+editProduct(doc.id,d);
+};
 
-bs[0].onclick=()=>{
+item.querySelector('[data-action="toggle"]').onclick=async()=>{
+try{
+await db.collection("products").doc(doc.id).update({
+active:d.active===false?true:false
+});
+await loadProducts();
+await loadDashboard();
+}catch(e){
+alert("تعذر تحديث المنتج: "+e.message);
+}
+};
 
-$("productId").value=doc.id;
+item.querySelector('[data-action="delete"]').onclick=async()=>{
+if(!confirm("هل أنت متأكد من حذف المنتج؟"))return;
+try{
+await db.collection("products").doc(doc.id).delete();
+await loadProducts();
+await loadDashboard();
+}catch(e){
+alert("تعذر حذف المنتج: "+e.message);
+}
+};
+
+list.appendChild(item);
+});
+
+}catch(err){
+list.textContent="تعذر تحميل المنتجات: "+err.message;
+}
+}
+
+function editProduct(id,d){
+
+$("productId").value=id;
 $("productName").value=d.name||"";
-$("productPrice").value=d.price||"";
+$("productPrice").value=d.price??"";
 $("productCategory").value=d.categoryId||"";
-$("productImage").value=img;
+
+$("productShowOnHome").checked=d.showOnHome!==false;
 $("productDescription").value=d.description||"";
 $("productBrand").value=d.brand||"";
 $("productRating").value=d.rating??"";
 $("productStock").value=d.stock??"";
-
-$("productSpecifications").value=
-Array.isArray(d.specifications)
-?d.specifications.join("\n")
-:(d.specifications||"");
-
+$("productSpecifications").value=d.specifications||"";
 $("productDetails").value=d.details||"";
 $("productUrl").value=d.productUrl||"";
+$("productActive").checked=d.active!==false;
 
+$("productImage").value=d.imageUrl||d.image||"";
 $("productImageFile").value="";
 selectedImageFile=null;
+$("imagePreview").innerHTML="";
 
-if(previewObjectUrl){
-URL.revokeObjectURL(previewObjectUrl);
-previewObjectUrl=null;
-}
-
-$("imagePreview").innerHTML=img
-?`<img src="${safe(img)}" style="width:130px;height:130px;object-fit:cover;border-radius:12px">`
-:"";
-
-$("productActive").checked=d.active!==false;
 $("productFormTitle").textContent="تعديل المنتج";
+$("productMessage").textContent="";
 
 window.scrollTo({top:0,behavior:"smooth"});
-};
-
-bs[1].onclick=async()=>{
-
-try{
-
-await db.collection("products").doc(doc.id).update({
-active:d.active===false
-});
-
-await loadProducts();
-await loadDashboard();
-
-}catch(e){
-msg("productMessage",e.message,"error");
-}
-
-};
-
-bs[2].onclick=async()=>{
-
-if(!confirm("هل تريد حذف المنتج نهائياً؟"))return;
-
-try{
-
-await db.collection("products").doc(doc.id).delete();
-
-await loadProducts();
-await loadDashboard();
-
-msg("productMessage","تم حذف المنتج");
-
-}catch(e){
-msg("productMessage",e.message,"error");
-}
-
-};
-
-box.append(item);
-
-});
-
-}catch(e){
-box.textContent="تعذر تحميل المنتجات: "+e.message;
-}
-
 }
 
 function resetProductForm(){
 
 $("productForm").reset();
+
 $("productId").value="";
+$("productShowOnHome").checked=true;
 $("productActive").checked=true;
-selectedImageFile=null;
+
+$("productFormTitle").textContent="إضافة منتج جديد";
 $("productImageFile").value="";
+$("imagePreview").innerHTML="";
+$("productMessage").textContent="";
+
+selectedImageFile=null;
 
 if(previewObjectUrl){
 URL.revokeObjectURL(previewObjectUrl);
 previewObjectUrl=null;
 }
-
-$("imagePreview").innerHTML="";
-$("productFormTitle").textContent="إضافة منتج جديد";
-
 }
 
-$("cancelProduct").onclick=resetProductForm;
+$("cancelProduct").addEventListener("click",resetProductForm);
 
-$("productForm").onsubmit=async e=>{
+$("productForm").addEventListener("submit",async e=>{
 
 e.preventDefault();
 
 const id=$("productId").value;
 
-const p={
+const name=$("productName").value.trim();
+const price=Number($("productPrice").value);
 
-name:$("productName").value.trim(),
-price:Number($("productPrice").value),
-categoryId:$("productCategory").value,
-description:$("productDescription").value.trim(),
-brand:$("productBrand").value.trim(),
-
-rating:$("productRating").value===""
-?null
-:Number($("productRating").value),
-
-stock:$("productStock").value===""
-?null
-:Number($("productStock").value),
-
-specifications:$("productSpecifications").value.trim(),
-details:$("productDetails").value.trim(),
-productUrl:$("productUrl").value.trim(),
-active:$("productActive").checked
-
-};
-
-if(!p.name||!Number.isFinite(p.price)||p.price<0){
-msg("productMessage","راجع اسم المنتج والسعر","error");
+if(!name||!Number.isFinite(price)||price<0){
+msg("productMessage","تأكد من اسم المنتج والسعر.","error");
 return;
 }
 
-if(p.rating!==null&&(p.rating<0||p.rating>5)){
-msg("productMessage","التقييم يجب أن يكون بين 0 و5","error");
-return;
-}
+const categoryId=$("productCategory").value;
+
+const categoryOption=$("productCategory").selectedOptions[0];
+const categoryName=categoryOption&&categoryId?categoryOption.textContent:"";
+
+const saveButton=$("productForm").querySelector('[type="submit"]');
+saveButton.disabled=true;
+saveButton.textContent="جاري الحفظ...";
 
 try{
 
-let imageUrl=$("productImage").value.trim();
+const p={
+name,
+price,
+categoryId,
+categoryName,
+description:$("productDescription").value.trim(),
+brand:$("productBrand").value.trim(),
+rating:Number($("productRating").value)||0,
+stock:Number($("productStock").value)||0,
+specifications:$("productSpecifications").value.trim(),
+details:$("productDetails").value.trim(),
+productUrl:$("productUrl").value.trim(),
+active:$("productActive").checked,
+
+// الخيار الجديد: عرض المنتج في الرئيسية
+showOnHome:$("productShowOnHome").checked,
+
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+};
 
 if(selectedImageFile){
 
-msg("productMessage","جاري رفع الصورة إلى Supabase...");
+msg("productMessage","جاري رفع صورة المنتج...");
 
-imageUrl=await uploadProductImage(selectedImageFile);
-
-}
-
-if(imageUrl){
+const imageUrl=await uploadProductImage(selectedImageFile);
 
 p.image=imageUrl;
 p.imageUrl=imageUrl;
 
-}else if(id){
+}else if(!id){
 
-// احتفظ بالصورة الحالية عند عدم اختيار صورة أو إدخال رابط جديد
+const image=$("productImage").value.trim();
+
+if(image){
+p.image=image;
+p.imageUrl=image;
+}
 
 }else{
 
-p.image="";
-p.imageUrl="";
+const image=$("productImage").value.trim();
 
+if(image){
+p.image=image;
+p.imageUrl=image;
 }
-
-if(p.rating===null)delete p.rating;
-if(p.stock===null)delete p.stock;
+}
 
 if(id){
 
@@ -758,7 +740,6 @@ p.createdAt=firebase.firestore.FieldValue.serverTimestamp();
 await db.collection("products").add(p);
 
 msg("productMessage","تمت إضافة المنتج بنجاح");
-
 }
 
 resetProductForm();
@@ -766,180 +747,149 @@ resetProductForm();
 await loadProducts();
 await loadDashboard();
 
-}catch(e){
+}catch(err){
 
-console.error(e);
+console.error(err);
+msg("productMessage","حدث خطأ أثناء الحفظ: "+err.message,"error");
 
-const m=e?.message||"حدث خطأ أثناء حفظ المنتج";
+}finally{
 
-msg("productMessage",m,"error");
+saveButton.disabled=false;
+saveButton.textContent="حفظ المنتج";
 
 }
+});
 
-};
+$("refreshProducts").addEventListener("click",loadProducts);
 
 async function loadOrders(){
 
-const box=$("ordersList");
-
-box.textContent="جاري تحميل الطلبات...";
+const list=$("ordersList");
+list.textContent="جاري تحميل الطلبات...";
 
 try{
 
 const snap=await db.collection("orders").get();
 
-box.innerHTML="";
+list.innerHTML="";
 
 if(snap.empty){
-box.textContent="لا توجد طلبات حتى الآن";
+list.textContent="لا توجد طلبات حتى الآن.";
 return;
 }
-
-const wrap=document.createElement("div");
-wrap.className="table-wrap";
-
-let html=`
-<table>
-<thead>
-<tr>
-<th>رقم الطلب</th>
-<th>العميل</th>
-<th>الهاتف</th>
-<th>المحافظة</th>
-<th>العنوان</th>
-<th>الإجمالي</th>
-<th>المنتجات</th>
-<th>الإجراء</th>
-</tr>
-</thead>
-<tbody>
-`;
 
 snap.forEach(doc=>{
 
 const d=doc.data();
-const items=Array.isArray(d.items)?d.items:[];
 
-const txt=items.map(x=>
-safe(x.name||x.id||"منتج")+" × "+safe(x.qty||1)
-).join("<br>");
+const item=document.createElement("div");
+item.className="panel";
 
-html+=`
-<tr>
-<td>${safe(d.code||doc.id)}</td>
-<td>${safe(d.name||"")}</td>
-<td>${safe(d.phone||"")}</td>
-<td>${safe(d.city||"")}</td>
-<td>${safe(d.address||"")}</td>
-<td>${money(d.total)}</td>
-<td>${txt}</td>
-<td>
-<button class="small danger" data-delete="${safe(doc.id)}">حذف</button>
-</td>
-</tr>
+const customer=d.customerName||d.name||d.fullName||"عميل";
+const phone=d.phone||d.customerPhone||"غير متوفر";
+const status=d.status||"جديد";
+const total=d.total??d.totalPrice??d.amount??0;
+
+item.innerHTML=`
+<h3>طلب رقم: ${safe(doc.id)}</h3>
+<p>العميل: ${safe(customer)}</p>
+<p>الهاتف: ${safe(phone)}</p>
+<p>الإجمالي: ${money(total)}</p>
+<p>الحالة: <strong>${safe(status)}</strong></p>
+
+<label>تحديث حالة الطلب</label>
+<select class="orderStatus">
+<option value="جديد">جديد</option>
+<option value="قيد التجهيز">قيد التجهيز</option>
+<option value="تم الشحن">تم الشحن</option>
+<option value="مكتمل">مكتمل</option>
+<option value="ملغي">ملغي</option>
+</select>
+
+<button class="primary small saveStatus">حفظ الحالة</button>
 `;
 
-});
+const select=item.querySelector(".orderStatus");
+select.value=status;
 
-html+="</tbody></table>";
-
-wrap.innerHTML=html;
-box.append(wrap);
-
-wrap.querySelectorAll("[data-delete]").forEach(btn=>{
-
-btn.onclick=async()=>{
-
-if(!confirm("هل تريد حذف الطلب نهائياً؟"))return;
+item.querySelector(".saveStatus").onclick=async()=>{
 
 try{
 
-await db.collection("orders").doc(btn.dataset.delete).delete();
+await db.collection("orders").doc(doc.id).update({
+status:select.value,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+alert("تم تحديث حالة الطلب");
 
 await loadOrders();
 await loadDashboard();
 
-msg("ordersMessage","تم حذف الطلب");
-
-}catch(e){
-msg("ordersMessage",e.message,"error");
+}catch(err){
+alert("تعذر تحديث الطلب: "+err.message);
 }
-
 };
+
+list.appendChild(item);
 
 });
 
-}catch(e){
-
-box.textContent="تعذر تحميل الطلبات: "+e.message;
-
+}catch(err){
+list.textContent="تعذر تحميل الطلبات: "+err.message;
+}
 }
 
-}
+$("refreshOrders").addEventListener("click",loadOrders);
 
-async function loadSimple(collection,id){
+async function loadSimple(collectionId,targetId){
 
-const target=$(id);
-
+const target=$(targetId);
 target.textContent="جاري التحميل...";
 
 try{
 
-const snap=await db.collection(collection).get();
+const snap=await db.collection(collectionId).get();
 
 target.innerHTML="";
 
 if(snap.empty){
-target.textContent="لا توجد بيانات في هذه المجموعة حالياً";
+target.textContent="لا توجد بيانات حالياً.";
 return;
 }
 
 snap.forEach(doc=>{
 
-const x=doc.data();
+const d=doc.data();
+const item=document.createElement("div");
+item.className="item";
 
-const p=document.createElement("div");
-p.className="item";
+const title=d.name||d.fullName||d.displayName||d.email||"بدون اسم";
 
-const name=x.name||x.email||x.phone||doc.id;
-
-const details=Object.entries(x)
-.filter(([k])=>k!=="password")
-.map(([k,v])=>
-k+": "+(typeof v==="object"?JSON.stringify(v):String(v))
-)
-.join(" | ");
-
-p.innerHTML=`
+item.innerHTML=`
 <div class="item-info">
-<strong>${safe(name)}</strong>
-<p>${safe(details)}</p>
+<strong>${safe(title)}</strong>
+<p>${safe(d.email||d.phone||"")}</p>
+<p>رقم السجل: ${safe(doc.id)}</p>
 </div>
 `;
 
-target.append(p);
+target.appendChild(item);
 
 });
 
-}catch(e){
-
-target.textContent="تعذر تحميل البيانات: "+e.message;
-
+}catch(err){
+target.textContent="تعذر تحميل البيانات: "+err.message;
+}
 }
 
+$("logoutBtn").addEventListener("click",async()=>{
+try{
+await auth.signOut();
+}catch(err){
+alert("تعذر تسجيل الخروج: "+err.message);
 }
-
-$("refreshProducts").onclick=async()=>{
-
-await loadProducts();
-await loadCategories();
-await loadDashboard();
-
-msg("productMessage","تم تحديث البيانات");
-
-};
-
-$("refreshOrders").onclick=loadOrders;
+});
 
 </script>
 </body>
