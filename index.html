@@ -394,6 +394,14 @@ function render(){
 function setFilter(c){filter=c;closeModal();render();E("products").scrollIntoView({behavior:"smooth"})}
 function resetFilter(){filter=ALL_LABEL;E("q").value="";render()}
 function bumpBtn(fn){const b=document.querySelector('.head .headbtn[onclick^="'+fn+'"]');if(b){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}}
+/* يزيل من السلة أي منتج لم يعد موجودًا في المتجر (كان يسبب رسالة "أحد المنتجات لم يعد متاحاً" دائمًا) */
+function pruneCart(){
+ if(!products.length)return 0;
+ const before=cart.length;
+ cart=cart.map(x=>({...x,id:String(x.id)})).filter(x=>products.some(p=>p.id===x.id));
+ if(cart.length!==before){save();render()}
+ return before-cart.length;
+}
 function add(id){
  let x=cart.find(z=>z.id===id);
  if(x)x.qty++;else cart.push({id,qty:1});
@@ -790,6 +798,8 @@ async function checkout(){
   showAuth("choice","سجّل الدخول أو أنشئ حساباً أولاً، وستعود لإتمام طلبك والسلة محفوظة.");
   return;
  }
+ if(pruneCart())toast("تمت إزالة منتجات لم تعد متاحة من السلة");
+ if(!cart.length){alert("لا توجد منتجات متاحة في السلة. أضف منتجات وحاول مرة أخرى.");return}
  let cached=customerCache||readJSON("ss_customer",{});
  try{
   const snap=await db.collection("customers").doc(currentUser.uid).get();
@@ -815,6 +825,8 @@ async function placeOrder(e){
  if(!currentUser){pendingCheckout=true;showAuth("choice");return}
  if(!cart.length){alert("السلة فارغة");return}
  const form=new FormData(e.target);
+ if(!products.length){alert("جارٍ تحميل المنتجات، حاول مرة أخرى بعد لحظات.");return}
+ if(pruneCart()){toast("تمت إزالة منتجات لم تعد متاحة من السلة");if(!cart.length){closeModal();alert("المنتجات التي في سلتك لم تعد متاحة. أضف منتجات جديدة.");return}}
  const items=cart.map(x=>({id:String(x.id),qty:Number(x.qty)}));
  let total=0,subtotal=0;
  const orderItems=[];
@@ -1152,6 +1164,7 @@ async function loadStorefront(){
   });
   storefrontError="";
   if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;
+  pruneCart();
   render();
   if(products.length===0){
    storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";
