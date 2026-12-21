@@ -1,23 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#006b4f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="1797798220752.png">
+<link rel="apple-touch-icon" href="1797798220752.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sharkia Shopping | الشرقية للتسوق</title>
 <style>
 :root{--green:#006b4f;--green2:#07845f;--dark:#064532;--pale:#e9f5ef;--ink:#17251f;--muted:#718078;--line:#e4ece7;--bg:#f4f7f5;--white:#fff;--shadow:0 5px 18px #173c2b12}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
-#splash{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 35%,#0b8a63 0,#006b4f 48%,#03432f 100%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease}
+#splash{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 30%,#ffffff22 0,transparent 40%),linear-gradient(170deg,#0b8a63 0,#006b4f 50%,#03432f 100%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease;overflow:auto}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-content{width:min(88%,420px);display:flex;flex-direction:column;align-items:center;gap:13px}
-.splash-logo{width:132px;height:112px;object-fit:contain;border-radius:25px;border:3px solid #ffffff70;box-shadow:0 12px 35px #002d1e55;background:white}
-.splash-gif{width:190px;max-height:95px;object-fit:contain;border-radius:12px}
-.splash-title{font-size:27px;font-weight:900}.splash-subtitle{font-size:14px;color:#d7f2e5}
-.splash-track{width:170px;height:5px;background:#ffffff35;border-radius:9px;overflow:hidden;margin-top:10px}
+.splash-content{width:min(90%,420px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 0}
+.splash-logo{width:120px;height:102px;object-fit:contain;border-radius:25px;border:3px solid #ffffff70;box-shadow:0 12px 35px #002d1e55;background:white;animation:splashPop .7s ease both}
+.splash-gif{width:150px;max-height:70px;object-fit:contain;border-radius:12px}
+.splash-title{font-size:26px;font-weight:900}.splash-subtitle{font-size:14px;color:#d7f2e5}
+.splash-welcome{font-size:21px;font-weight:900;background:#ffffff1c;border:1px solid #ffffff45;border-radius:30px;padding:8px 22px;animation:splashUp .8s .2s ease both}
+.splash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px;margin:6px 0}
+.splash-tile{aspect-ratio:1/1;background:#fff;border-radius:16px;border:2px solid #ffffff80;box-shadow:0 8px 20px #002d1e40;overflow:hidden;display:grid;place-items:center;font-size:40px;opacity:0;transform:translateY(14px) scale(.92);animation:splashTile .6s ease forwards}
+.splash-tile:nth-child(1){animation-delay:.3s}.splash-tile:nth-child(2){animation-delay:.5s}.splash-tile:nth-child(3){animation-delay:.7s}.splash-tile:nth-child(4){animation-delay:.9s}
+.splash-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.splash-track{width:170px;height:5px;background:#ffffff35;border-radius:9px;overflow:hidden;margin-top:8px}
 .splash-progress{height:100%;width:0;background:#fff;border-radius:9px;animation:splashLoad 5s linear forwards}
 @keyframes splashLoad{to{width:100%}}
+@keyframes splashPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes splashUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes splashTile{to{opacity:1;transform:none}}
 header{background:var(--green);color:white;position:sticky;top:0;z-index:8;box-shadow:0 3px 15px #003b2a35}
 .head{max-width:1280px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:15px}
 .brand{display:flex;align-items:center;gap:10px;min-width:220px}.brand img{width:52px;height:45px;object-fit:contain;background:white;border-radius:12px;border:2px solid #ffffff55}.brand strong{font-size:19px}.brand small{display:block;color:#d5eee4;font-size:11px;margin-top:4px}
@@ -40,9 +52,25 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 .field{width:100%;border:1px solid #d9e5dd;border-radius:9px;padding:12px;margin:6px 0 14px;outline:none}.field:focus{border-color:var(--green2);box-shadow:0 0 0 3px #07845f15}.primary{border:0;background:var(--green);color:white;border-radius:9px;padding:12px 18px;font-weight:bold}.primary:disabled{opacity:.6;cursor:wait}.secondary{border:1px solid var(--green);background:white;color:var(--green);border-radius:9px;padding:11px 15px;font-weight:bold}.wide{width:100%;margin:5px 0}.cartline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.cartline button{border:0;background:#fff0f0;color:#a22;border-radius:6px;padding:7px}.qty button{border:1px solid var(--line);background:#f5f8f6;border-radius:5px;padding:4px 9px}.notice{background:#fff8df;border:1px solid #f0e0a8;color:#715d20;padding:12px;border-radius:9px;font-size:12px;line-height:1.8}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 15px}.tabs button{border:1px solid var(--line);background:#f7faf8;padding:9px 12px;border-radius:8px;color:var(--ink)}.tabs button.active{background:var(--pale);border-color:var(--green);color:var(--green);font-weight:bold}.status{font-size:11px;background:#e9f5ef;color:#006b4f;padding:4px 8px;border-radius:20px}
 #recaptcha-container{margin:10px 0;min-height:10px;display:flex;justify-content:center;overflow:hidden}
 .phone-hint{font-size:12px;color:var(--muted);line-height:1.8;margin:4px 0 12px}
+[data-theme=dark]{--bg:#0f1713;--ink:#e6efe9;--muted:#9fb0a6;--line:#25342b;--pale:#17302a;--shadow:0 5px 18px #0006}
+[data-theme=dark] .card,[data-theme=dark] .cat,[data-theme=dark] .panel,[data-theme=dark] .feature,[data-theme=dark] .empty,[data-theme=dark] .mini,[data-theme=dark] .bnav,[data-theme=dark] .toolbar select,[data-theme=dark] .field,[data-theme=dark] details{background:#16201b;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] .tabs button,[data-theme=dark] .qty button,[data-theme=dark] .close{background:#1d2b24;color:var(--ink)}
+[data-theme=dark] .secondary{background:#16201b}
+body{padding-bottom:68px}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #0001}
+.bnav button{border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px;position:relative}.bnav button span{font-size:21px}.bnav button:active{color:var(--green)}
+.hrow{display:flex;gap:11px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}
+.mini{flex:0 0 140px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px;cursor:pointer;font-size:12px}.mini b{display:block;margin:7px 0 3px;line-height:1.5;height:36px;overflow:hidden}.mini .price{font-size:15px}
+.mpic{height:105px;border-radius:9px;background:var(--pale);display:grid;place-items:center;font-size:38px;position:relative;overflow:hidden}.mpic img{width:100%;height:100%;object-fit:cover}
+.gmain{height:260px;border-radius:13px;background:var(--pale);display:grid;place-items:center;overflow:hidden}.gmain img{width:100%;height:100%;object-fit:contain}
+.gthumbs{display:flex;gap:7px;margin:9px 0;overflow-x:auto}.gthumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid var(--line);cursor:pointer}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#073d2e;color:#fff;padding:10px 18px;border-radius:25px;z-index:2000;font-size:13px;box-shadow:0 6px 20px #0004}
+details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:8px 0;font-size:13px}details summary{cursor:pointer;font-weight:bold}
+.contact-btn{display:block;text-align:center;text-decoration:none;border-radius:10px;padding:12px;margin:6px 0;font-weight:bold}
 @media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}}
 @media(max-width:700px){.head{flex-wrap:wrap;gap:9px;padding:10px}.brand{flex:1}.brand img{width:44px;height:38px}.brand strong{font-size:15px}.search{order:3;flex-basis:100%}.headbtn{padding:9px;font-size:12px}nav{gap:18px;padding:11px 13px}.wrap{padding:0 12px;margin:14px auto}.hero{grid-template-columns:1fr;padding:23px;min-height:210px}.hero h1{font-size:25px}.hero p{font-size:13px}.logoHero{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pic{height:145px;font-size:48px}.card{padding:9px}.card h3{font-size:13px;min-height:45px}.price{font-size:17px}.catgrid{gap:8px}.cat{padding:12px 4px}.cat span{font-size:25px}.cat b{font-size:11px}.section h2{font-size:17px}.features{grid-template-columns:1fr;gap:9px}}
 @media(max-width:380px){.headbtn{font-size:11px;padding:8px 7px}.pic{height:120px}.cat b{font-size:10px}}
+@media(max-height:640px){.splash-grid{max-width:230px}.splash-gif{display:none}}
 </style>
 </head>
 <body>
@@ -50,27 +78,32 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 <div id="splash" aria-label="شاشة استقبال Sharkia Shopping">
  <div class="splash-content">
   <img class="splash-logo" src="1797798220752.png" alt="شعار الشرقية للتسوق">
-  <img class="splash-gif" src="intro.gif" alt="مرحباً بك">
+  <img class="splash-gif" src="intro.gif" alt="" onerror="this.style.display='none'">
   <div class="splash-title">Sharkia Shopping</div>
   <div class="splash-subtitle">الشرقية للتسوق</div>
+  <div class="splash-welcome">مرحبًا بك في متجرك</div>
+  <div class="splash-grid" id="splashGrid">
+   <div class="splash-tile">🛍️</div><div class="splash-tile">🛒</div><div class="splash-tile">🎁</div><div class="splash-tile">📦</div>
+  </div>
   <div class="splash-track"><div class="splash-progress"></div></div>
-  <small class="splash-subtitle">أهلاً بك في متجرنا</small>
  </div>
 </div>
 
 <header><div class="head">
  <div class="brand"><img src="1797798220752.png" alt="شعار الشرقية"><div><strong>Sharkia Shopping</strong><small>الشرقية للتسوق</small></div></div>
  <div class="search"><input id="q" placeholder="ابحث عن منتج، ماركة أو قسم..." oninput="render()"><button onclick="render()">بحث</button></div>
+ <button class="headbtn" onclick="toggleTheme()" title="الوضع الليلي">🌓</button>
  <button class="headbtn" onclick="openFavorites()">♡ المفضلة <span id="favCount">0</span></button>
  <button class="headbtn" onclick="openCart()">🛒 السلة <span id="cartCount">0</span></button>
  <button class="headbtn" onclick="account()">👤 <span id="accountLabel">حسابي</span></button>
 </div>
-<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#categories">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#about">عن المتجر</a></nav>
+<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#categories">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#about">عن المتجر</a><a href="#" onclick="support();return false">خدمة العملاء</a></nav>
 </header>
 
 <main class="wrap">
 <section class="hero"><div><span class="tag">تسوق بثقة • اختيارات متنوعة</span><h1>أهلاً بك في Sharkia Shopping</h1><p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p><button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><img class="logoHero" src="1797798220752.png" alt="شعار المتجر"></section>
 <div class="section" id="categories"><h2>تسوق حسب القسم</h2><span class="muted">اختار القسم المناسب لك</span></div><div class="catgrid" id="cats"></div>
+<div id="homeSections"></div>
 <div class="section" id="products"><h2 id="title">كل المنتجات</h2><div class="toolbar"><span class="muted" id="resultCount"></span><select id="sort" onchange="render()"><option value="featured">ترتيب حسب: المميز</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="name">الاسم</option></select></div></div>
 <div class="grid" id="items"></div>
 <div class="features" id="about">
@@ -91,6 +124,13 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
  </div>
 </footer>
 
+<div class="bnav">
+ <button onclick="resetFilter();window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span>الرئيسية</button>
+ <button onclick="document.querySelector('#categories').scrollIntoView({behavior:'smooth'})"><span>🗂️</span>الأقسام</button>
+ <button onclick="openFavorites()"><span>♡</span>المفضلة</button>
+ <button onclick="openCart()"><span>🛒</span>السلة</button>
+ <button onclick="account()"><span>👤</span>حسابي</button>
+</div>
 <div class="modal" id="modal"><div class="panel"><div class="panelhead"><h2 id="mt">التفاصيل</h2><button class="close" onclick="closeModal()">✕</button></div><div id="mb"></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -177,7 +217,7 @@ function mapProduct(doc){
   imageUrl:String(field(d,"imageUrl","image","Image","photo","imageURL")),
   brand:String(field(d,"brand","Brand")),
   rating:field(d,"rating","Rating"),
-  stock:numberValue(field(d,"stock","Stock"))
+  stock:numberValue(field(d,"stock","Stock")),images:Array.isArray(d.images)?d.images.filter(Boolean).map(String):[],specs:String(field(d,"specifications","specs")),details:String(d.details||""),created:(d.createdAt&&d.createdAt.seconds)||0,sold:numberValue(d.soldCount)||0
  };
 }
 function dateValue(v){
@@ -272,8 +312,9 @@ function render(){
  E("resultCount").textContent=arr.length+" منتج";
  E("items").innerHTML=arr.map(p=>{
   const sale=saleInfo(p);
-  return `<article class="card"><div class="pic">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}${sale.active?`<span class="sale-badge">خصم ${sale.percent}%</span>`:""}<button class="heart" onclick="toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button></div><span class="tag">${safeText(p.cat||"عام")}</span><h3>${safeText(p.name)}</h3><div class="price">${money(sale.price)} ${sale.active?`<span class="old">${money(p.price)}</span>`:(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}</div>${sale.active?'<div class="sale-note">عرض لفترة محدودة</div>':""}<div class="rating">★★★★★ <span style="color:#829087">(${safeText(p.rating||"جديد")})</span></div><button class="add" onclick="add('${safeAttr(p.id)}')">أضف إلى السلة</button></article>`;
+  return `<article class="card"><div class="pic" style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}${sale.active?`<span class="sale-badge">خصم ${sale.percent}%</span>`:""}<button class="heart" onclick="event.stopPropagation();toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button></div><span class="tag">${safeText(p.cat||"عام")}</span><h3 style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${safeText(p.name)}</h3><div class="price">${money(sale.price)} ${sale.active?`<span class="old">${money(p.price)}</span>`:(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}</div>${sale.active?'<div class="sale-note">عرض لفترة محدودة</div>':""}<div class="rating">★★★★★ <span style="color:#829087">(${safeText(p.rating||"جديد")})</span></div><button class="add" onclick="add('${safeAttr(p.id)}')">أضف إلى السلة</button></article>`;
  }).join("")||'<div class="empty">لا توجد منتجات في هذا القسم أو تطابق البحث.</div>';
+ drawHome();
  updateCounters();
 }
 function setFilter(c){filter=c;render();E("products").scrollIntoView({behavior:"smooth"})}
@@ -364,7 +405,9 @@ function authError(e){
   "auth/too-many-requests":"محاولات كثيرة. حاول مرة أخرى لاحقاً.",
   "auth/invalid-verification-code":"كود التحقق غير صحيح.",
   "auth/code-expired":"انتهت صلاحية كود التحقق. اطلب كوداً جديداً.",
-  "auth/captcha-check-failed":"تعذر التحقق الأمني. أعد المحاولة."
+  "auth/captcha-check-failed":"تعذر التحقق الأمني. أعد المحاولة.",
+  "auth/popup-blocked":"تم حجب نافذة Google. سيتم تحويلك للدخول مباشرة.",
+  "auth/quota-exceeded":"تم تجاوز حد رسائل SMS. حاول لاحقاً."
  };
  return m[e.code]||("تعذر إتمام العملية: "+(e.message||e.code||"خطأ غير معروف"));
 }
@@ -446,7 +489,6 @@ async function verifyPhoneCode(){
   if(pendingCheckout){pendingCheckout=false;checkout()}
  }catch(err){
   console.error("OTP verification error:",err);
-  const phone=currentUser?.phoneNumber||"";
   modal("تعذر التحقق",`<div class="notice">${safeText(authError(err))}</div><button class="primary wide" onclick="showPhoneAuth()">المحاولة مرة أخرى</button>`);
  }finally{
   const b=E("verifySmsButton");if(b){b.disabled=false;b.textContent="تأكيد الكود والدخول"}
@@ -560,8 +602,15 @@ async function googleLogin(){
   closeModal();
   if(pendingCheckout){pendingCheckout=false;checkout()}
   else showProfile();
- }catch(e){console.error(e);showAuth("login",authError(e))}
+ }catch(e){
+  console.error(e);
+  if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(e.code)){
+   try{const p2=new firebase.auth.GoogleAuthProvider();p2.setCustomParameters({prompt:"select_account"});await auth.signInWithRedirect(p2);return}catch(e2){console.error(e2);showAuth("login",authError(e2));return}
+  }
+  showAuth("login",authError(e));
+ }
 }
+auth.getRedirectResult().then(async r=>{if(r&&r.user){await ensureCustomer(r.user);if(pendingCheckout){pendingCheckout=false;checkout()}}}).catch(e=>console.warn("redirect result",e));
 function showProfile(){
  if(!currentUser){showAuth();return}
  const u=currentUser;
@@ -706,6 +755,7 @@ async function placeOrder(e){
   date:new Date().toLocaleString("ar-EG"),status:"pending",
   createdAt:firebase.firestore.FieldValue.serverTimestamp()
  };
+ if(window.__ordering)return;window.__ordering=true;
  const submit=E("submitOrder");
  if(submit){submit.disabled=true;submit.textContent="جاري إرسال الطلب..."}
  try{
@@ -719,7 +769,7 @@ async function placeOrder(e){
   },{merge:true});
   customerCache={...customerCache,...order};
   localStorage.setItem("ss_customer",JSON.stringify(customerCache));
-  cart=[];activeCoupon=null;couponMessage="";save();render();
+  window.__ordering=false;cart=[];activeCoupon=null;couponMessage="";save();render();
   modal("تم استلام طلبك بنجاح",`
    <p>رقم الطلب: <b>${safeText(order.code)}</b></p>
    <p>إجمالي المنتجات: <b>${money(order.subtotal)}</b></p>
@@ -728,7 +778,7 @@ async function placeOrder(e){
    <p>تم إرسال طلبك إلى المتجر بنجاح.</p>
    <button class="primary" onclick="closeModal()">حسنًا</button>`);
  }catch(error){
-  console.error("Order error:",error);
+  console.error("Order error:",error);window.__ordering=false;
   if(submit){submit.disabled=false;submit.textContent="إعادة المحاولة"}
   alert("تعذر إرسال الطلب. قد تحتاج قواعد Firestore إلى التحديث: "+(error.message||"خطأ غير معروف"));
  }
@@ -746,15 +796,19 @@ async function orders(){
  try{
   const snap=await db.collection("orders").where("userId","==",currentUser.uid).get();
   const arr=[];snap.forEach(d=>arr.push(d.data()));
-  arr.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-  modal("طلباتي",arr.map(o=>`<div class="cartline"><span><b>${safeText(o.code)}</b><br>${safeText(o.date||"")}<br><span class="status">${safeText(orderStatus(o.status))}</span></span><b>${money(o.total)}</b></div>`).join("")||'<div class="empty">لا توجد طلبات مرتبطة بحسابك حتى الآن.</div>');
+  arr.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));window.__myOrders=arr;
+  modal("طلباتي",arr.map(o=>`<div class="cartline" style="cursor:pointer" onclick="orderDetails('${safeAttr(o.code)}')"><span><b>${safeText(o.code)}</b><br>${safeText(o.date||"")}<br><span class="status">${safeText(orderStatus(o.status))}</span></span><b>${money(o.total)}</b></div>`).join("")||'<div class="empty">لا توجد طلبات مرتبطة بحسابك حتى الآن.</div>');
  }catch(e){
   console.error(e);
   modal("طلباتي",'<div class="notice">تعذر تحميل الطلبات. تأكد من تحديث قواعد Firestore للسماح للعميل بقراءة طلباته.</div>');
  }
 }
+/* يدعم الحالات الإنجليزية القديمة والحالات العربية التي تحفظها لوحة الإدارة */
 function orderStatus(s){
- return({pending:"قيد المراجعة",confirmed:"تم التأكيد",preparing:"جارٍ التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"})[s]||"قيد المراجعة";
+ const map={pending:"قيد المراجعة",confirmed:"تم التأكيد",preparing:"جارٍ التجهيز",shipped:"تم الشحن",delivered:"تم التسليم",cancelled:"ملغي"};
+ if(map[s])return map[s];
+ if(typeof s==="string"&&s.trim())return s;
+ return "قيد المراجعة";
 }
 function watchCustomerInbox(){
  if(!currentUser)return;
@@ -796,6 +850,101 @@ async function markRead(collection,id){
 function admin(){
  modal("لوحة إدارة المنتجات",'<p>إدارة المنتجات والأقسام والطلبات من لوحة الإدارة الرئيسية.</p><a class="primary" href="admin.html" style="display:inline-block;text-decoration:none;text-align:center">فتح لوحة الإدارة</a>');
 }
+
+/* ===== تطوير الواجهة: الوضع الليلي، تفاصيل المنتج، أقسام الرئيسية، تفاصيل الطلب، خدمة العملاء ===== */
+function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem("ss_theme")||"light";const m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.documentElement.dataset.theme==="dark"?"#0f1713":"#006b4f"}
+function toggleTheme(){localStorage.setItem("ss_theme",document.documentElement.dataset.theme==="dark"?"light":"dark");applyTheme()}
+applyTheme();
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function miniCard(p){
+ const s=saleInfo(p);
+ return `<div class="mini" onclick="openProduct('${safeAttr(p.id)}')"><div class="mpic">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="" loading="lazy">`:(p.icon||"📦")}${s.active?`<span class="sale-badge">${s.percent}%</span>`:""}</div><b>${safeText(p.name)}</b><div class="price">${money(s.price)}</div></div>`;
+}
+function homeRow(title,arr){return arr.length?`<div class="section"><h2>${title}</h2></div><div class="hrow">${arr.map(miniCard).join("")}</div>`:""}
+function drawHome(){
+ const el=E("homeSections");if(!el)return;
+ if(filter!==ALL_LABEL||E("q").value.trim()||storefrontError||!products.length){el.innerHTML="";return}
+ const offers=products.filter(p=>saleInfo(p).active).slice(0,10);
+ const best=products.filter(p=>p.sold>0).sort((a,b)=>b.sold-a.sold).slice(0,10);
+ const newest=[...products].sort((a,b)=>b.created-a.created).slice(0,10);
+ const rec=readJSON("ss_recent",[]).map(id=>products.find(p=>p.id===id)).filter(Boolean).slice(0,10);
+ el.innerHTML=homeRow("🔥 عروض اليوم والخصومات",offers)+homeRow("⭐ الأكثر مبيعًا",best)+homeRow("🆕 أحدث المنتجات",newest)+homeRow("👁️ شاهدته مؤخرًا",rec);
+}
+function openProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const r=readJSON("ss_recent",[]).filter(x=>x!==id);r.unshift(id);localStorage.setItem("ss_recent",JSON.stringify(r.slice(0,20)));
+ const imgs=[...new Set([p.imageUrl,...p.images].filter(Boolean))],s=saleInfo(p);
+ const sim=products.filter(x=>x.id!==id&&x.cat===p.cat).slice(0,8);
+ modal(p.name,`
+ <div class="gmain">${imgs[0]?`<img id="gImg" src="${safeText(imgs[0])}" alt="${safeText(p.name)}">`:`<span style="font-size:80px">${p.icon||"📦"}</span>`}</div>
+ ${imgs.length>1?`<div class="gthumbs">${imgs.map(u=>`<img src="${safeText(u)}" alt="" onclick="document.getElementById('gImg').src=this.src">`).join("")}</div>`:""}
+ <div style="margin:10px 0"><span class="tag">${safeText(p.cat||"عام")}</span> ${p.brand?`<span class="muted">${safeText(p.brand)}</span>`:""}</div>
+ <div class="price" style="font-size:24px">${money(s.price)} ${s.active?`<span class="old">${money(p.price)}</span> <span class="sale-badge" style="position:static;display:inline-block">خصم ${s.percent}%</span>`:""}</div>
+ <div class="rating">★★★★★ <span class="muted">(${safeText(p.rating||"جديد")})</span>${p.stock>0?` · <span class="muted">المتاح: ${p.stock}</span>`:""}</div>
+ ${p.description?`<p style="line-height:1.9;font-size:14px">${safeText(p.description)}</p>`:""}
+ ${p.specs?`<details open><summary>المواصفات</summary><p style="white-space:pre-line;line-height:1.9">${safeText(p.specs)}</p></details>`:""}
+ ${p.details?`<details><summary>التفاصيل الفنية</summary><p style="white-space:pre-line;line-height:1.9">${safeText(p.details)}</p></details>`:""}
+ <button class="primary wide" onclick="add('${safeAttr(p.id)}');toast('تمت الإضافة للسلة')">🛒 أضف إلى السلة</button>
+ <button class="secondary wide" onclick="buyNow('${safeAttr(p.id)}')">⚡ شراء الآن</button>
+ <div style="display:flex;gap:8px"><button class="secondary wide" onclick="toggleFav('${safeAttr(p.id)}');toast('تم تحديث المفضلة')">♡ المفضلة</button><button class="secondary wide" onclick="shareProduct('${safeAttr(p.id)}')">↗ مشاركة</button></div>
+ ${sim.length?`<div class="section"><h2>منتجات مشابهة</h2></div><div class="hrow">${sim.map(miniCard).join("")}</div>`:""}`);
+}
+function buyNow(id){add(id);closeModal();checkout()}
+async function shareProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const data={title:p.name,text:p.name+" — "+money(saleInfo(p).price)+" | الشرقية للتسوق",url:location.href.split("#")[0]};
+ try{if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(data.text+" "+data.url);toast("تم نسخ الرابط")}}catch(e){}
+}
+function orderDetails(code){
+ const o=(window.__myOrders||[]).find(x=>x.code===code);if(!o)return;
+ const items=(o.items||[]).map(i=>`<div class="cartline"><span>${safeText(i.name)}<br><span class="muted">${i.quantity||i.qty||1} × ${money(i.price)}</span></span><b>${money((i.quantity||i.qty||1)*i.price)}</b></div>`).join("");
+ modal("تفاصيل الطلب",`<p>رقم الطلب: <b>${safeText(o.code)}</b><br><span class="muted">${safeText(o.date||"")}</span></p>
+ <p>الحالة: <span class="status">${safeText(orderStatus(o.status))}</span></p>${items}
+ <div class="total-line"><span>إجمالي المنتجات</span><b>${money(o.subtotal)}</b></div>
+ ${o.couponDiscount?`<div class="total-line"><span>خصم الكوبون ${o.coupon?safeText(o.coupon.code):""}</span><b style="color:#087443">− ${money(o.couponDiscount)}</b></div>`:""}
+ <div class="total-line"><b>الإجمالي</b><b>${money(o.total)}</b></div>
+ <p class="muted">التوصيل إلى: ${safeText([o.governorate,o.city,o.address].filter(Boolean).join(" - "))}</p>
+ <button class="primary wide" onclick="reorder('${safeAttr(o.code)}')">🔁 إعادة الطلب</button>
+ <button class="secondary wide" onclick="support()">💬 التواصل مع خدمة العملاء</button>
+ <button class="secondary wide" onclick="orders()">رجوع لطلباتي</button>`);
+}
+function reorder(code){
+ const o=(window.__myOrders||[]).find(x=>x.code===code);if(!o)return;
+ let n=0;(o.items||[]).forEach(i=>{if(products.some(p=>p.id===i.id)){const q=i.quantity||i.qty||1,x=cart.find(z=>z.id===i.id);if(x)x.qty+=q;else cart.push({id:i.id,qty:q});n++}});
+ save();render();
+ if(!n){modal("إعادة الطلب",'<div class="notice">منتجات هذا الطلب لم تعد متاحة حالياً.</div>');return}
+ openCart();
+}
+function support(){
+ modal("خدمة العملاء",`
+ <a class="contact-btn primary" style="background:#25a244;color:#fff" href="https://wa.me/2001008409868" target="_blank" rel="noopener">واتساب: 01008409868</a>
+ <a class="contact-btn primary" style="background:#25a244;color:#fff" href="https://wa.me/20553839105" target="_blank" rel="noopener">واتساب: 0553839105</a>
+ <a class="contact-btn secondary" href="tel:+2001008409868">اتصال: 01008409868</a>
+ <a class="contact-btn secondary" href="tel:+20553839105">اتصال: 0553839105</a>
+ <div class="section"><h2>الأسئلة الشائعة</h2></div>
+ <details><summary>كيف أتابع طلبي؟</summary><p>من حسابي ← طلباتي، واضغط على الطلب لمشاهدة حالته وتفاصيله.</p></details>
+ <details><summary>ما طرق الدفع؟</summary><p>الدفع عند الاستلام حالياً.</p></details>
+ <details><summary>كيف أستخدم كود الخصم؟</summary><p>اكتب الكود في السلة واضغط تطبيق قبل إتمام الطلب.</p></details>
+ <details><summary>هل أستطيع إعادة طلب سابق؟</summary><p>نعم، افتح الطلب من طلباتي واضغط إعادة الطلب.</p></details>
+ <details><summary>عندي شكوى أو استفسار</summary><p>تواصل معنا عبر واتساب أو الاتصال على الأرقام أعلاه.</p></details>`);
+}
+
+/* شاشة الترحيب: تعرض أول 4 منتجات لها صور حقيقية من المتجر */
+function fillSplash(){
+ try{
+  const withImg=products.filter(p=>p.imageUrl).slice(0,4);
+  if(!withImg.length)return;
+  const tiles=document.querySelectorAll("#splashGrid .splash-tile");
+  withImg.forEach((p,i)=>{
+   const t=tiles[i];if(!t)return;
+   const img=new Image();
+   img.alt=p.name||"";
+   img.onload=()=>{t.textContent="";t.appendChild(img)};
+   img.src=p.imageUrl;
+  });
+ }catch(e){console.warn("splash fill",e)}
+}
+
 async function loadStorefront(){
  try{
   const [prodSnap,catSnap]=await Promise.all([
@@ -817,6 +966,7 @@ async function loadStorefront(){
   storefrontError="";
   if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;
   render();
+  fillSplash();
   if(products.length===0){
    storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";
    render();
@@ -829,14 +979,16 @@ async function loadStorefront(){
 }
 loadStorefront();
 
-/* شاشة الاستقبال: تنتظر انتهاء الخمس ثواني وتجهيز حالة الحساب */
+/* شاشة الاستقبال: 5 ثوانٍ ثم الانتقال التلقائي (لا تنتظر الشبكة أكثر من اللازم) */
 function finishSplashIfReady(){
- if(splashFinished||!splashElapsed||!authReady)return;
+ if(splashFinished||!splashElapsed)return;
  splashFinished=true;
  const splash=E("splash");
  if(splash)splash.classList.add("hide");
 }
 setTimeout(()=>{splashElapsed=true;finishSplashIfReady()},5000);
+setTimeout(()=>{splashElapsed=true;authReady=true;finishSplashIfReady()},6500);
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("SW",e)))}
 </script>
 </body>
 </html>
