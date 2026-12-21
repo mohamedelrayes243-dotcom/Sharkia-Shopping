@@ -52,8 +52,18 @@ footer{margin-top:45px;background:#073d2e;color:#dff4e8;padding:30px 16px;text-a
 .field{width:100%;border:1px solid #d9e5dd;border-radius:9px;padding:12px;margin:6px 0 14px;outline:none}.field:focus{border-color:var(--green2);box-shadow:0 0 0 3px #07845f15}.primary{border:0;background:var(--green);color:white;border-radius:9px;padding:12px 18px;font-weight:bold}.primary:disabled{opacity:.6;cursor:wait}.secondary{border:1px solid var(--green);background:white;color:var(--green);border-radius:9px;padding:11px 15px;font-weight:bold}.wide{width:100%;margin:5px 0}.cartline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.cartline button{border:0;background:#fff0f0;color:#a22;border-radius:6px;padding:7px}.qty button{border:1px solid var(--line);background:#f5f8f6;border-radius:5px;padding:4px 9px}.notice{background:#fff8df;border:1px solid #f0e0a8;color:#715d20;padding:12px;border-radius:9px;font-size:12px;line-height:1.8}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 15px}.tabs button{border:1px solid var(--line);background:#f7faf8;padding:9px 12px;border-radius:8px;color:var(--ink)}.tabs button.active{background:var(--pale);border-color:var(--green);color:var(--green);font-weight:bold}.status{font-size:11px;background:#e9f5ef;color:#006b4f;padding:4px 8px;border-radius:20px}
 #recaptcha-container{margin:10px 0;min-height:10px;display:flex;justify-content:center;overflow:hidden}
 .phone-hint{font-size:12px;color:var(--muted);line-height:1.8;margin:4px 0 12px}
+.feature{cursor:pointer;transition:.2s}.feature:hover{transform:translateY(-3px);border-color:var(--green2);background:var(--pale)}
+.showgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.showtile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s}.showtile:hover{transform:translateY(-4px)}
+.showtile.anim{opacity:0;animation:splashTile .6s ease forwards}
+.showpic{aspect-ratio:1/1;border-radius:12px;background:var(--pale);display:grid;place-items:center;font-size:48px;overflow:hidden;position:relative;margin-bottom:8px}.showpic img{width:100%;height:100%;object-fit:cover}
+.showtile b{display:block;font-size:13px;line-height:1.5;height:39px;overflow:hidden}
+.catgrid.catmodal{grid-template-columns:repeat(3,1fr)}
+.about-hero{background:linear-gradient(120deg,#004b36,#078b61);color:#fff;border-radius:14px;padding:18px;line-height:1.9;font-size:14px;margin-bottom:12px}
+.perk{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.perk i{font-style:normal;font-size:26px}.perk b{display:block;font-size:14px;margin-bottom:3px}.perk span{font-size:12.5px;color:var(--muted);line-height:1.8}
+@media(max-width:700px){.showgrid{grid-template-columns:repeat(2,1fr);gap:10px}.catgrid.catmodal{grid-template-columns:repeat(2,1fr)}}
 [data-theme=dark]{--bg:#0f1713;--ink:#e6efe9;--muted:#9fb0a6;--line:#25342b;--pale:#17302a;--shadow:0 5px 18px #0006}
-[data-theme=dark] .card,[data-theme=dark] .cat,[data-theme=dark] .panel,[data-theme=dark] .feature,[data-theme=dark] .empty,[data-theme=dark] .mini,[data-theme=dark] .bnav,[data-theme=dark] .toolbar select,[data-theme=dark] .field,[data-theme=dark] details{background:#16201b;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] .card,[data-theme=dark] .cat,[data-theme=dark] .panel,[data-theme=dark] .feature,[data-theme=dark] .empty,[data-theme=dark] .mini,[data-theme=dark] .showtile,[data-theme=dark] .bnav,[data-theme=dark] .toolbar select,[data-theme=dark] .field,[data-theme=dark] details{background:#16201b;color:var(--ink);border-color:var(--line)}
 [data-theme=dark] .tabs button,[data-theme=dark] .qty button,[data-theme=dark] .close{background:#1d2b24;color:var(--ink)}
 [data-theme=dark] .secondary{background:#16201b}
 body{padding-bottom:68px}
@@ -82,9 +92,6 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
   <div class="splash-title">Sharkia Shopping</div>
   <div class="splash-subtitle">الشرقية للتسوق</div>
   <div class="splash-welcome">مرحبًا بك في متجرك</div>
-  <div class="splash-grid" id="splashGrid">
-   <div class="splash-tile">🛍️</div><div class="splash-tile">🛒</div><div class="splash-tile">🎁</div><div class="splash-tile">📦</div>
-  </div>
   <div class="splash-track"><div class="splash-progress"></div></div>
  </div>
 </div>
@@ -97,19 +104,18 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
  <button class="headbtn" onclick="openCart()">🛒 السلة <span id="cartCount">0</span></button>
  <button class="headbtn" onclick="account()">👤 <span id="accountLabel">حسابي</span></button>
 </div>
-<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#categories">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#about">عن المتجر</a><a href="#" onclick="support();return false">خدمة العملاء</a></nav>
+<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#" onclick="openCategories();return false">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#" onclick="aboutStore();return false">عن المتجر</a><a href="#" onclick="support();return false">خدمة العملاء</a></nav>
 </header>
 
 <main class="wrap">
 <section class="hero"><div><span class="tag">تسوق بثقة • اختيارات متنوعة</span><h1>أهلاً بك في Sharkia Shopping</h1><p>كل احتياجاتك اليومية في مكان واحد — اكتشف الأقسام والعروض والمنتجات.</p><button class="cta" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button></div><img class="logoHero" src="1797798220752.png" alt="شعار المتجر"></section>
-<div class="section" id="categories"><h2>تسوق حسب القسم</h2><span class="muted">اختار القسم المناسب لك</span></div><div class="catgrid" id="cats"></div>
 <div id="homeSections"></div>
-<div class="section" id="products"><h2 id="title">كل المنتجات</h2><div class="toolbar"><span class="muted" id="resultCount"></span><select id="sort" onchange="render()"><option value="featured">ترتيب حسب: المميز</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="name">الاسم</option></select></div></div>
+<div class="section" id="products"><h2 id="title">كل المنتجات</h2><div class="toolbar"><button id="clearFilter" class="secondary small" style="display:none" onclick="resetFilter()">✕ كل المنتجات</button><span class="muted" id="resultCount"></span><select id="sort" onchange="render()"><option value="featured">ترتيب حسب: المميز</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="name">الاسم</option></select></div></div>
 <div class="grid" id="items"></div>
 <div class="features" id="about">
- <div class="feature"><i>🚚</i><div><b>توصيل للمنزل</b><small>تسوق من مكانك بسهولة</small></div></div>
- <div class="feature"><i>🔒</i><div><b>تسوق آمن</b><small>حفظ الطلبات في قاعدة البيانات</small></div></div>
- <div class="feature"><i>💬</i><div><b>خدمة العملاء</b><small>تواصل معنا عبر الاتصال أو واتساب</small></div></div>
+ <div class="feature" role="button" tabindex="0" onclick="shipping()"><i>🚚</i><div><b>توصيل للمنزل</b><small>تسوق من مكانك بسهولة</small></div></div>
+ <div class="feature" role="button" tabindex="0" onclick="aboutStore()"><i>🔒</i><div><b>تسوق آمن</b><small>حسابك وطلباتك محفوظة بأمان</small></div></div>
+ <div class="feature" role="button" tabindex="0" onclick="support()"><i>💬</i><div><b>خدمة العملاء</b><small>أرقام التواصل والأسئلة الشائعة</small></div></div>
 </div>
 </main>
 
@@ -120,13 +126,13 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
   <a href="tel:+2001008409868">اتصال: 01008409868</a>
   <a href="https://wa.me/2001008409868" target="_blank" rel="noopener">واتساب: 01008409868</a>
   <a href="tel:+20553839105">اتصال: 0553839105</a>
-  <a href="https://wa.me/20553839105" target="_blank" rel="noopener">واتساب: 0553839105</a>
+  
  </div>
 </footer>
 
 <div class="bnav">
  <button onclick="resetFilter();window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span>الرئيسية</button>
- <button onclick="document.querySelector('#categories').scrollIntoView({behavior:'smooth'})"><span>🗂️</span>الأقسام</button>
+ <button onclick="openCategories()"><span>🗂️</span>الأقسام</button>
  <button onclick="openFavorites()"><span>♡</span>المفضلة</button>
  <button onclick="openCart()"><span>🛒</span>السلة</button>
  <button onclick="account()"><span>👤</span>حسابي</button>
@@ -191,7 +197,9 @@ function field(d,...names){
  for(const n of names)if(d[n]!==undefined&&d[n]!==null&&d[n]!=="")return d[n];
  return "";
 }
-function catIcon(n){return CAT_ICONS[n]||"🛍️"}
+const ICON_RULES=[[/موبايل|هاتف|جوال/,"📱"],[/كمبيوتر|لاب|حاسب/,"💻"],[/إلكترون|الكترون|اكترون/,"🎧"],[/كهرب|أجهزة|اجهزة/,"🔌"],[/رجال/,"👔"],[/حريمي|نساء|بنات/,"👗"],[/حذاء|أحذية|احذية|جزم|شنط|حقائب/,"👟"],[/منزل|مطبخ/,"🍳"],[/سوبر|بقال|غذ|طعام|أكل/,"🛒"],[/جمال|صحة|تجميل|مكياج/,"💄"],[/عطور|عطر/,"🌸"],[/طفل|أطفال|اطفال|ألعاب|العاب/,"🧸"],[/رياض|جيم/,"⚽"],[/سيار/,"🚗"],[/كتب|قرطاس|مدرس|مكتب/,"📚"],[/ساعة|ساعات/,"⌚"],[/نظار/,"🕶️"],[/أثاث|اثاث|مفروشات|فرش/,"🛋️"],[/مجوهرات|ذهب|إكسسوار|اكسسوار/,"💍"],[/حيوان|أليف/,"🐾"],[/خضار|فاكه|فواكه/,"🥦"],[/لحوم|دواجن/,"🍗"],[/حلويات|مخبوزات/,"🍰"],[/هدايا|هدية/,"🎁"],[/عدد|سباك|صيان/,"🔧"],[/ملابس|موضة/,"👕"]];
+const ICON_POOL=["🎒","🧴","💡","🎮","📷","🧼","🍎","🪑","🧳","🧵","🎀","🧩","🔥","⭐","🪴","🎨"];
+function catIcon(n){const name=String(n||"");if(CAT_ICONS[name])return CAT_ICONS[name];for(const [re,ic] of ICON_RULES)if(re.test(name))return ic;let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))>>>0;return ICON_POOL[h%ICON_POOL.length]}
 function safeText(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -217,7 +225,7 @@ function mapProduct(doc){
   imageUrl:String(field(d,"imageUrl","image","Image","photo","imageURL")),
   brand:String(field(d,"brand","Brand")),
   rating:field(d,"rating","Rating"),
-  stock:numberValue(field(d,"stock","Stock")),images:Array.isArray(d.images)?d.images.filter(Boolean).map(String):[],specs:String(field(d,"specifications","specs")),details:String(d.details||""),created:(d.createdAt&&d.createdAt.seconds)||0,sold:numberValue(d.soldCount)||0
+  stock:numberValue(field(d,"stock","Stock")),images:Array.isArray(d.images)?d.images.filter(Boolean).map(String):[],specs:String(field(d,"specifications","specs")),details:String(d.details||""),created:(d.createdAt&&d.createdAt.seconds)||0,sold:numberValue(d.soldCount)||0,showHome:d.showOnHome!==false
  };
 }
 function dateValue(v){
@@ -273,7 +281,7 @@ async function applyCoupon(){
 }
 function mapCategory(doc){
  const d=doc.data(),name=String(field(d,"name","Name","category","title"));
- return[name,String(field(d,"icon","emoji"))||catIcon(name)];
+ const ex=String(field(d,"icon","emoji"));return[name,ex||catIcon(name),!!ex];
 }
 function save(){
  localStorage.setItem("ss_cart",JSON.stringify(cart));
@@ -288,9 +296,7 @@ function closeModal(){E("modal").style.display="none"}
 function thumb(p){
  return p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="" loading="lazy" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle">`:(p.icon||"🛒");
 }
-function drawCats(){
- E("cats").innerHTML=categories.map(c=>`<button class="cat ${filter===c[0]?"active":""}" onclick="setFilter('${safeAttr(c[0])}')"><span>${c[1]}</span><b>${safeText(c[0])}</b></button>`).join("");
-}
+function drawCats(){const b=E("clearFilter");if(b)b.style.display=filter!==ALL_LABEL?"inline-block":"none"}
 function updateCounters(){
  E("cartCount").textContent=cart.reduce((a,x)=>a+Number(x.qty||0),0);
  E("favCount").textContent=favs.length;
@@ -312,12 +318,12 @@ function render(){
  E("resultCount").textContent=arr.length+" منتج";
  E("items").innerHTML=arr.map(p=>{
   const sale=saleInfo(p);
-  return `<article class="card"><div class="pic" style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}${sale.active?`<span class="sale-badge">خصم ${sale.percent}%</span>`:""}<button class="heart" onclick="event.stopPropagation();toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button></div><span class="tag">${safeText(p.cat||"عام")}</span><h3 style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${safeText(p.name)}</h3><div class="price">${money(sale.price)} ${sale.active?`<span class="old">${money(p.price)}</span>`:(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}</div>${sale.active?'<div class="sale-note">عرض لفترة محدودة</div>':""}<div class="rating">★★★★★ <span style="color:#829087">(${safeText(p.rating||"جديد")})</span></div><button class="add" onclick="add('${safeAttr(p.id)}')">أضف إلى السلة</button></article>`;
+  return `<article class="card"><div class="pic" style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}${sale.active?`<span class="sale-badge">خصم ${sale.percent}%</span>`:""}<button class="heart" onclick="event.stopPropagation();toggleFav('${safeAttr(p.id)}')">${favs.includes(p.id)?"♥":"♡"}</button></div><span class="tag">${safeText(p.cat||"عام")}</span><h3 style="cursor:pointer" onclick="openProduct('${safeAttr(p.id)}')">${safeText(p.name)}</h3><div class="price">${money(sale.price)} ${sale.active?`<span class="old">${money(p.price)}</span>`:(p.old&&p.old>p.price)?`<span class="old">${money(p.old)}</span>`:""}</div>${sale.active?'<div class="sale-note">عرض لفترة محدودة</div>':""}<div class="rating">★★★★★ <span style="color:#829087">(${safeText(p.rating||"جديد")})</span></div><button class="add" onclick="addOpen('${safeAttr(p.id)}')">أضف إلى السلة</button></article>`;
  }).join("")||'<div class="empty">لا توجد منتجات في هذا القسم أو تطابق البحث.</div>';
  drawHome();
  updateCounters();
 }
-function setFilter(c){filter=c;render();E("products").scrollIntoView({behavior:"smooth"})}
+function setFilter(c){filter=c;closeModal();render();E("products").scrollIntoView({behavior:"smooth"})}
 function resetFilter(){filter=ALL_LABEL;E("q").value="";render()}
 function add(id){
  let x=cart.find(z=>z.id===id);
@@ -785,7 +791,7 @@ async function placeOrder(e){
 }
 function openFavorites(){
  const a=products.filter(p=>favs.includes(p.id));
- modal("قائمة المفضلة",a.map(p=>`<div class="cartline">${thumb(p)} ${safeText(p.name)} — ${money(saleInfo(p).price)}<button onclick="add('${safeAttr(p.id)}')">أضف للسلة</button></div>`).join("")||'<div class="empty">لم تضف منتجات للمفضلة بعد.</div>');
+ modal("قائمة المفضلة",a.map(p=>`<div class="cartline">${thumb(p)} ${safeText(p.name)} — ${money(saleInfo(p).price)}<button onclick="addOpen('${safeAttr(p.id)}')">أضف للسلة</button></div>`).join("")||'<div class="empty">لم تضف منتجات للمفضلة بعد.</div>');
 }
 async function orders(){
  if(!currentUser){
@@ -868,7 +874,7 @@ function drawHome(){
  const best=products.filter(p=>p.sold>0).sort((a,b)=>b.sold-a.sold).slice(0,10);
  const newest=[...products].sort((a,b)=>b.created-a.created).slice(0,10);
  const rec=readJSON("ss_recent",[]).map(id=>products.find(p=>p.id===id)).filter(Boolean).slice(0,10);
- el.innerHTML=homeRow("🔥 عروض اليوم والخصومات",offers)+homeRow("⭐ الأكثر مبيعًا",best)+homeRow("🆕 أحدث المنتجات",newest)+homeRow("👁️ شاهدته مؤخرًا",rec);
+ el.innerHTML=showcase()+homeRow("🔥 عروض اليوم والخصومات",offers)+homeRow("⭐ الأكثر مبيعًا",best)+homeRow("🆕 أحدث المنتجات",newest)+homeRow("👁️ شاهدته مؤخرًا",rec);
 }
 function openProduct(id){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -884,7 +890,7 @@ function openProduct(id){
  ${p.description?`<p style="line-height:1.9;font-size:14px">${safeText(p.description)}</p>`:""}
  ${p.specs?`<details open><summary>المواصفات</summary><p style="white-space:pre-line;line-height:1.9">${safeText(p.specs)}</p></details>`:""}
  ${p.details?`<details><summary>التفاصيل الفنية</summary><p style="white-space:pre-line;line-height:1.9">${safeText(p.details)}</p></details>`:""}
- <button class="primary wide" onclick="add('${safeAttr(p.id)}');toast('تمت الإضافة للسلة')">🛒 أضف إلى السلة</button>
+ <button class="primary wide" onclick="addOpen('${safeAttr(p.id)}')">🛒 أضف إلى السلة</button>
  <button class="secondary wide" onclick="buyNow('${safeAttr(p.id)}')">⚡ شراء الآن</button>
  <div style="display:flex;gap:8px"><button class="secondary wide" onclick="toggleFav('${safeAttr(p.id)}');toast('تم تحديث المفضلة')">♡ المفضلة</button><button class="secondary wide" onclick="shareProduct('${safeAttr(p.id)}')">↗ مشاركة</button></div>
  ${sim.length?`<div class="section"><h2>منتجات مشابهة</h2></div><div class="hrow">${sim.map(miniCard).join("")}</div>`:""}`);
@@ -917,8 +923,8 @@ function reorder(code){
 }
 function support(){
  modal("خدمة العملاء",`
+ <p class="muted" style="margin:0 0 8px">تواصل معنا على أرقام خدمة العملاء:</p>
  <a class="contact-btn primary" style="background:#25a244;color:#fff" href="https://wa.me/2001008409868" target="_blank" rel="noopener">واتساب: 01008409868</a>
- <a class="contact-btn primary" style="background:#25a244;color:#fff" href="https://wa.me/20553839105" target="_blank" rel="noopener">واتساب: 0553839105</a>
  <a class="contact-btn secondary" href="tel:+2001008409868">اتصال: 01008409868</a>
  <a class="contact-btn secondary" href="tel:+20553839105">اتصال: 0553839105</a>
  <div class="section"><h2>الأسئلة الشائعة</h2></div>
@@ -929,20 +935,36 @@ function support(){
  <details><summary>عندي شكوى أو استفسار</summary><p>تواصل معنا عبر واتساب أو الاتصال على الأرقام أعلاه.</p></details>`);
 }
 
-/* شاشة الترحيب: تعرض أول 4 منتجات لها صور حقيقية من المتجر */
-function fillSplash(){
- try{
-  const withImg=products.filter(p=>p.imageUrl).slice(0,4);
-  if(!withImg.length)return;
-  const tiles=document.querySelectorAll("#splashGrid .splash-tile");
-  withImg.forEach((p,i)=>{
-   const t=tiles[i];if(!t)return;
-   const img=new Image();
-   img.alt=p.name||"";
-   img.onload=()=>{t.textContent="";t.appendChild(img)};
-   img.src=p.imageUrl;
-  });
- }catch(e){console.warn("splash fill",e)}
+/* ===== الرئيسية: مختارات، كل الأقسام، الشحن، عن المتجر ===== */
+function addOpen(id){add(id);openCart()}
+function showcase(){
+ const pick=[...products.filter(p=>p.imageUrl&&p.showHome),...products.filter(p=>p.imageUrl&&!p.showHome),...products.filter(p=>!p.imageUrl)].slice(0,4);
+ if(!pick.length)return"";
+ const anim=!window.__showAnimated;window.__showAnimated=true;
+ return `<div class="section"><h2>✨ مختارات من المتجر</h2><span class="muted">منتجات مميزة لك</span></div><div class="showgrid">${pick.map((p,i)=>{const s=saleInfo(p);return `<div class="showtile${anim?" anim":""}" style="animation-delay:${i*.12}s" onclick="openProduct('${safeAttr(p.id)}')"><div class="showpic">${p.imageUrl?`<img src="${safeText(p.imageUrl)}" alt="${safeText(p.name)}" loading="lazy">`:(p.icon||"📦")}${s.active?`<span class="sale-badge">${s.percent}%</span>`:""}</div><b>${safeText(p.name)}</b><span class="price">${money(s.price)}</span></div>`}).join("")}</div>`;
+}
+function openCategories(){
+ const list=categories.filter(c=>c[0]!==ALL_LABEL);
+ modal("كل الأقسام",`<button class="cat ${filter===ALL_LABEL?"active":""}" style="width:100%;margin-bottom:12px;padding:13px" onclick="setFilter('${ALL_LABEL}')"><b style="font-size:14px">🛍️ كل المنتجات</b></button><div class="catgrid catmodal">${list.map(c=>`<button class="cat ${filter===c[0]?"active":""}" onclick="setFilter('${safeAttr(c[0])}')"><span>${c[1]}</span><b>${safeText(c[0])}</b></button>`).join("")||'<div class="empty">لا توجد أقسام حالياً.</div>'}</div>`);
+}
+function shipping(){
+ modal("🚚 التوصيل والشحن",`
+ <div class="about-hero">نوصّل طلبك لحد باب بيتك. تسوّق من مكانك، واحنا نوصّلك.</div>
+ <details open><summary>كيف أطلب؟</summary><p>أضف منتجاتك للسلة، سجّل دخولك، اكتب عنوانك بالتفصيل، ثم أكّد الطلب.</p></details>
+ <details><summary>الدفع</summary><p>الدفع عند الاستلام: تدفع عندما يصلك طلبك.</p></details>
+ <details><summary>كيف أتابع طلبي؟</summary><p>من حسابي ← طلباتي تشاهد حالة كل طلب: تم التأكيد، قيد التجهيز، خرج للتوصيل، تم التسليم.</p></details>
+ <details><summary>مدة ومصاريف التوصيل</summary><p>تختلف حسب منطقتك. تواصل مع خدمة العملاء لمعرفة التفاصيل لعنوانك.</p></details>
+ <button class="primary wide" onclick="orders()">📦 متابعة طلباتي</button>
+ <button class="secondary wide" onclick="support()">💬 اسأل خدمة العملاء عن الشحن</button>`);
+}
+function aboutStore(){
+ const perks=[["🛍️","اختيارات متنوعة","أقسام كاملة من الإلكترونيات والمنزل والموضة والعطور وألعاب الأطفال، كل اللي تحتاجه في مكان واحد."],["🔥","عروض وخصومات تفرّح","خصومات على منتجات مختارة، وكوبونات، وعروض جديدة باستمرار، فتابعنا ولا تفوّت فرصة."],["🚚","توصيل لحد باب بيتك","اطلب وأنت مرتاح في مكانك، وطلبك يوصلك لعنوانك."],["💵","الدفع عند الاستلام","استلم طلبك وادفع وقت وصوله، وبكل راحة."],["🔒","تسوق آمن وسهل","سجّل دخولك برقم الموبايل أو Google أو الإيميل، وبياناتك وطلباتك محفوظة في حسابك."],["📦","تابع طلبك خطوة بخطوة","من التأكيد وحتى التسليم، شوف حالة كل طلب من صفحة طلباتك، وأعد أي طلب سابق بضغطة."],["❤️","مفضلتك دايمًا معاك","احفظ المنتجات اللي عجبتك وارجع لها في أي وقت."],["💬","فريق دعم جنبك","واتساب واتصال مباشر وأسئلة شائعة، وإحنا هنا لأي استفسار."]];
+ modal("عن الشرقية للتسوق",`
+ <div class="about-hero"><b style="font-size:17px">🐎 الشرقية للتسوق</b><br>متجرك الإلكتروني اللي بيجمع احتياجاتك كلها في مكان واحد، بروح الشرقية الأصيلة وبمستوى التسوق العصري. تسوّق بثقة، وفرحتك علينا.</div>
+ <div class="section" style="margin:6px 0"><h2 style="font-size:16px">ليه تختار الشرقية للتسوق؟</h2></div>
+ ${perks.map(p=>`<div class="perk"><i>${p[0]}</i><div><b>${p[1]}</b><span>${p[2]}</span></div></div>`).join("")}
+ <button class="primary wide" style="margin-top:12px" onclick="closeModal();document.querySelector('#products').scrollIntoView({behavior:'smooth'})">ابدأ التسوق الآن ←</button>
+ <button class="secondary wide" onclick="support()">💬 خدمة العملاء</button>`);
 }
 
 async function loadStorefront(){
@@ -957,6 +979,8 @@ async function loadStorefront(){
    const c=mapCategory(doc);
    if(c[0]){categories.push(c);catNames[doc.id]=c[0]}
   });
+  {const used=new Set(categories.filter(c=>c[2]).map(c=>c[1]));
+   categories.forEach((c,i)=>{if(i===0||c[2])return;if(used.has(c[1])){const alt=[...ICON_POOL,"🛍️"].find(x=>!used.has(x)&&!categories.some(k=>k!==c&&k[1]===x));if(alt)c[1]=alt}used.add(c[1])})}
   products=[];
   prodSnap.forEach(doc=>{
    const p=mapProduct(doc);
@@ -966,7 +990,6 @@ async function loadStorefront(){
   storefrontError="";
   if(filter!==ALL_LABEL&&!categories.some(c=>c[0]===filter))filter=ALL_LABEL;
   render();
-  fillSplash();
   if(products.length===0){
    storefrontError="لا توجد منتجات متاحة حالياً. يرجى العودة قريباً.";
    render();
