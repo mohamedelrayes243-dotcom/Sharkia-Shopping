@@ -180,6 +180,25 @@ let currentUser=null;
 let pendingCheckout=false;
 let messageUnsub=null,noticeUnsub=null;
 let authReady=false,splashElapsed=false,splashFinished=false;
+/* إعداد بوابة الدفع بالبطاقة: ضع رابط دالة createPayment بعد نشر مجلد functions. اتركه فارغًا لإخفاء الخيار */
+const PAYMENT_GATEWAY={createUrl:""};
+const CARD_PAY_LABEL="الدفع بالبطاقة (إلكترونيًا)";
+/* بيانات التحويل: اكتب بياناتك هنا. يظهر الخيار للعميل فقط إذا كُتب رقم حساب أو IBAN أو إنستا باي */
+const TRANSFER_INFO={bankName:"",accountName:"",accountNumber:"",iban:"",instapay:"",note:""};
+const TRANSFER_LABEL="تحويل بنكي / إنستا باي";
+const transferEnabled=()=>!!(TRANSFER_INFO.accountNumber||TRANSFER_INFO.iban||TRANSFER_INFO.instapay);
+function transferHTML(){
+ const rows=[["البنك",TRANSFER_INFO.bankName],["اسم صاحب الحساب",TRANSFER_INFO.accountName],["رقم الحساب",TRANSFER_INFO.accountNumber],["IBAN",TRANSFER_INFO.iban],["إنستا باي",TRANSFER_INFO.instapay]].filter(r=>r[1]);
+ return rows.map(r=>`<div class="cartline"><span>${r[0]}<br><b dir="ltr">${safeText(r[1])}</b></span><button type="button" onclick="copyText('${safeAttr(r[1])}',this)">نسخ</button></div>`).join("")+(TRANSFER_INFO.note?`<p class="muted">${safeText(TRANSFER_INFO.note)}</p>`:"");
+}
+function copyText(t,btn){
+ const done=()=>{if(btn){const o=btn.textContent;btn.textContent="تم";setTimeout(()=>btn.textContent=o,1200)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>{})}else{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
+}
+function onPayChange(sel){
+ const box=E("transferBox"),ref=E("transferRef");if(!box||!ref)return;
+ const on=sel.value===TRANSFER_LABEL;box.style.display=on?"block":"none";ref.required=on;
+}
 let activeCoupon=null,couponMessage="",couponBusy=false;
 let recaptchaVerifier=null,confirmationResult=null;
 let customerCache={};
@@ -733,7 +752,8 @@ async function checkout(){
  <label>المركز / المدينة</label><input class="field" name="city" required value="${safeText(cached.city||"")}">
  <label>العنوان بالتفصيل</label><textarea class="field" name="address" required minlength="5">${safeText(cached.address||"")}</textarea>
  <label>علامة مميزة (اختياري)</label><input class="field" name="landmark" value="${safeText(cached.landmark||"")}">
- <label>الدفع</label><select class="field" name="pay"><option value="الدفع عند الاستلام">الدفع عند الاستلام</option></select>
+ <label>الدفع</label><select class="field" name="pay" onchange="onPayChange(this)"><option value="الدفع عند الاستلام">الدفع عند الاستلام</option>${transferEnabled()?`<option value="${TRANSFER_LABEL}">${TRANSFER_LABEL}</option>`:""}${PAYMENT_GATEWAY.createUrl?`<option value="${CARD_PAY_LABEL}">${CARD_PAY_LABEL}</option>`:""}</select>
+ <div id="transferBox" style="display:none"><div class="notice">حوّل مبلغ <b>${money(sub-cd)}</b> إلى الحساب التالي ثم اكتب رقم العملية بالأسفل:</div>${transferHTML()}<label>رقم العملية / المرجع</label><input class="field" id="transferRef" name="transferRef" placeholder="رقم العملية أو آخر 4 أرقام من حسابك"></div>
  <button class="primary" id="submitOrder">تأكيد الطلب</button>
  </form>`);
 }
@@ -770,6 +790,8 @@ async function placeOrder(e){
   address:String(form.get("address")||"").trim(),
   landmark:String(form.get("landmark")||"").trim(),
   pay:String(form.get("pay")||"الدفع عند الاستلام"),
+  ...(String(form.get("pay"))===CARD_PAY_LABEL&&PAYMENT_GATEWAY.createUrl?{paymentStatus:"unpaid"}:{}),
+  ...(String(form.get("pay"))===TRANSFER_LABEL&&transferEnabled()?{paymentStatus:"awaiting_transfer",transferRef:String(form.get("transferRef")||"").trim()}:{}),
   subtotal,
   coupon:activeCoupon?{id:activeCoupon.id,code:activeCoupon.code,type:activeCoupon.type,value:activeCoupon.value}:null,
   couponDiscount:couponAmount,total,items:orderItems,
@@ -791,11 +813,13 @@ async function placeOrder(e){
   customerCache={...customerCache,...order};
   localStorage.setItem("ss_customer",JSON.stringify(customerCache));
   window.__ordering=false;cart=[];activeCoupon=null;couponMessage="";save();render();
+  if(order.paymentStatus==="unpaid"){startCardPayment(order);return}
   modal("تم استلام طلبك بنجاح",`
    <p>رقم الطلب: <b>${safeText(order.code)}</b></p>
    <p>إجمالي المنتجات: <b>${money(order.subtotal)}</b></p>
    <p>خصم الكوبون: <b>${money(order.couponDiscount)}</b></p>
    <p>الإجمالي: <b>${money(order.total)}</b></p>
+   ${order.paymentStatus==="awaiting_transfer"?`<div class="notice">سنؤكد طلبك بعد التأكد من وصول التحويل. رقم العملية: <b dir="ltr">${safeText(order.transferRef)}</b></div>${transferHTML()}`:""}
    <p>تم إرسال طلبك إلى المتجر بنجاح.</p>
    <button class="primary" onclick="closeModal()">حسنًا</button>`);
  }catch(error){
@@ -804,6 +828,27 @@ async function placeOrder(e){
   alert("تعذر إرسال الطلب. قد تحتاج قواعد Firestore إلى التحديث: "+(error.message||"خطأ غير معروف"));
  }
 }
+/* الدفع بالبطاقة: الخادم يحسب المبلغ من الطلب المخزّن ويرجع رابط البوابة */
+async function startCardPayment(order){
+ modal("الدفع بالبطاقة",'<p class="muted">جارٍ تحويلك إلى بوابة الدفع الآمنة...</p>');
+ try{
+  const token=await currentUser.getIdToken();
+  const r=await fetch(PAYMENT_GATEWAY.createUrl,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({orderCode:order.code})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.url)throw new Error(d.error||"payment_failed");
+  location.href=d.url;
+ }catch(err){
+  console.error("Payment error:",err);
+  modal("تعذر فتح بوابة الدفع",`<div class="notice">تم حفظ طلبك برقم <b>${safeText(order.code)}</b> لكن لم نتمكن من فتح بوابة الدفع الآن. تواصل مع المتجر لإتمام الدفع أو الدفع عند الاستلام.</div><button class="primary wide" onclick="closeModal()">حسنًا</button>`);
+ }
+}
+(function(){
+ const q=new URLSearchParams(location.search);
+ if(!q.has("pay_return"))return;
+ const ok=q.get("success")==="true";
+ history.replaceState(null,"",location.pathname);
+ window.addEventListener("load",()=>setTimeout(()=>modal(ok?"تم الدفع":"لم تكتمل عملية الدفع",ok?'<p>شكرًا لك، تم استلام الدفع وسيتم تأكيد طلبك خلال لحظات.</p><button class="primary wide" onclick="closeModal()">حسنًا</button>':'<div class="notice">لم تكتمل عملية الدفع. طلبك محفوظ، ويمكنك التواصل مع المتجر لإتمام الدفع.</div><button class="primary wide" onclick="closeModal()">حسنًا</button>'),5200));
+})();
 function openFavorites(){
  const a=products.filter(p=>favs.includes(p.id));
  modal("قائمة المفضلة",a.map(p=>`<div class="cartline">${thumb(p)} ${safeText(p.name)} — ${money(saleInfo(p).price)}<button onclick="addOpen('${safeAttr(p.id)}')">أضف للسلة</button></div>`).join("")||'<div class="empty">لم تضف منتجات للمفضلة بعد.</div>');
