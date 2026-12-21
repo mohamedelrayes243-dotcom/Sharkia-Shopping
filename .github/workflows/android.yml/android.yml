@@ -1,3 +1,4 @@
+
 name: Build Sharkia Shopping APK
 
 on:
@@ -6,36 +7,43 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Install Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Install Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: '8.9'
 
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Prepare APK
+      - name: Verify and prepare APK
         run: |
           mkdir -p release
+          test -f app/build/outputs/apk/debug/app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk release/Sharkia-Shopping.apk
+          ls -lh release/Sharkia-Shopping.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sharkia-Shopping
+          name: Sharkia-Shopping-APK
           path: release/Sharkia-Shopping.apk
+          if-no-files-found: error
           compression-level: 0
+          retention-days: 30
