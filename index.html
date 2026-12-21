@@ -127,6 +127,11 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 .switch i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0003}
 .switch input:checked+i{background:var(--green2)}
 .switch input:checked+i::after{transform:translateX(-20px)}
+#favCount,#cartCount{display:none}
+.acctbtn{display:block;margin-top:5px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ffffff66;background:#ffffff22;color:#fff;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.acctbtn:active{background:#ffffff40}
+.headbtn.bump{animation:hbump .5s ease}
+@keyframes hbump{0%{transform:scale(1)}35%{transform:scale(1.22);background:#ffffff40}100%{transform:scale(1)}}
 </style>
 </head>
 <body class="splashing">
@@ -138,7 +143,7 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 </div>
 
 <header><div class="head">
- <div class="brand"><img src="1797798220752.png" alt="شعار الشرقية"><div><strong>Sharkia Shopping</strong><small>الشرقية للتسوق</small></div></div>
+ <div class="brand"><img src="1797798220752.png" alt="شعار الشرقية"><div><strong>Sharkia Shopping</strong><button type="button" class="acctbtn" onclick="account()" title="حساب العميل">👤 <span id="accountLabel">حسابي</span></button></div></div>
  <div class="search"><input id="q" placeholder="ابحث عن منتج، ماركة أو قسم..." oninput="render()"><button onclick="render()">بحث</button></div>
  <button class="headbtn" onclick="toggleTheme()" title="الوضع الليلي">🌓</button>
  <button class="headbtn" onclick="openNotifications()" title="الإشعارات" aria-label="الإشعارات">🔔<span class="bdg" id="notifCount">0</span></button>
@@ -146,9 +151,8 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
  <button class="headbtn" onclick="showSettings()" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
  <button class="headbtn" onclick="openFavorites()">♡ المفضلة <span id="favCount">0</span></button>
  <button class="headbtn" onclick="openCart()">🛒 السلة <span id="cartCount">0</span></button>
- <button class="headbtn" onclick="account()">👤 <span id="accountLabel">حسابي</span></button>
 </div>
-<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#" onclick="openCategories();return false">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="account()">حسابي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#" onclick="aboutStore();return false">عن المتجر</a><a href="#" onclick="support();return false">خدمة العملاء</a></nav>
+<nav><a href="#" onclick="resetFilter()">الرئيسية</a><a href="#" onclick="openCategories();return false">كل الأقسام</a><a href="#products">المنتجات</a><a href="#" onclick="orders()">طلباتي</a><a href="#" onclick="admin()">إدارة المتجر</a><a href="#" onclick="support();return false">خدمة العملاء</a></nav>
 </header>
 
 <main class="wrap">
@@ -172,6 +176,7 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
   <a href="tel:+20553839105">اتصال: 0553839105</a>
   
  </div>
+ <div class="footer-contact"><a href="#" onclick="aboutStore();return false">عن المتجر</a></div>
 </footer>
 
 <div class="bnav">
@@ -388,14 +393,19 @@ function render(){
 }
 function setFilter(c){filter=c;closeModal();render();E("products").scrollIntoView({behavior:"smooth"})}
 function resetFilter(){filter=ALL_LABEL;E("q").value="";render()}
+function bumpBtn(fn){const b=document.querySelector('.head .headbtn[onclick^="'+fn+'"]');if(b){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}}
 function add(id){
  let x=cart.find(z=>z.id===id);
  if(x)x.qty++;else cart.push({id,qty:1});
  save();render();
+ const p=products.find(z=>z.id===id);
+ toast("🛒 تمت إضافة "+(p?p.name:"المنتج")+" إلى السلة");bumpBtn("openCart");
 }
 function toggleFav(id){
- favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+ const had=favs.includes(id);
+ favs=had?favs.filter(x=>x!==id):[...favs,id];
  save();render();
+ toast(had?"تمت الإزالة من المفضلة":"♥ تمت الإضافة إلى المفضلة");bumpBtn("openFavorites");
 }
 function openCart(){
  let subtotal=0;
