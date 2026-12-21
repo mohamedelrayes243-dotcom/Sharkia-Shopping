@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="preload" as="image" href="intro.gif">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#006b4f">
@@ -13,22 +14,17 @@
 <style>
 :root{--green:#006b4f;--green2:#07845f;--dark:#064532;--pale:#e9f5ef;--ink:#17251f;--muted:#718078;--line:#e4ece7;--bg:#f4f7f5;--white:#fff;--shadow:0 5px 18px #173c2b12}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
-#splash{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 30%,#ffffff22 0,transparent 40%),linear-gradient(170deg,#0b8a63 0,#006b4f 50%,#03432f 100%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease;overflow:auto}
+#splash{position:fixed;inset:0;z-index:1000;background:var(--splash-bg,#05080a);display:flex;flex-direction:column;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-content{width:min(90%,420px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 0}
-.splash-logo{width:120px;height:102px;object-fit:contain;border-radius:25px;border:3px solid #ffffff70;box-shadow:0 12px 35px #002d1e55;background:white;animation:splashPop .7s ease both}
-.splash-gif{width:150px;max-height:70px;object-fit:contain;border-radius:12px}
-.splash-title{font-size:26px;font-weight:900}.splash-subtitle{font-size:14px;color:#d7f2e5}
-.splash-welcome{font-size:21px;font-weight:900;background:#ffffff1c;border:1px solid #ffffff45;border-radius:30px;padding:8px 22px;animation:splashUp .8s .2s ease both}
-.splash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px;margin:6px 0}
-.splash-tile{aspect-ratio:1/1;background:#fff;border-radius:16px;border:2px solid #ffffff80;box-shadow:0 8px 20px #002d1e40;overflow:hidden;display:grid;place-items:center;font-size:40px;opacity:0;transform:translateY(14px) scale(.92);animation:splashTile .6s ease forwards}
-.splash-tile:nth-child(1){animation-delay:.3s}.splash-tile:nth-child(2){animation-delay:.5s}.splash-tile:nth-child(3){animation-delay:.7s}.splash-tile:nth-child(4){animation-delay:.9s}
-.splash-tile img{width:100%;height:100%;object-fit:cover;display:block}
-.splash-track{width:170px;height:5px;background:#ffffff35;border-radius:9px;overflow:hidden;margin-top:8px}
-.splash-progress{height:100%;width:0;background:#fff;border-radius:9px;animation:splashLoad 5s linear forwards}
-@keyframes splashLoad{to{width:100%}}
-@keyframes splashPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
-@keyframes splashUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.splash-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.splash-gif{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1);will-change:transform,opacity;animation:splashFade 1.2s ease-out .1s forwards,splashZoom 5.2s ease-out forwards}
+.splash-foot{flex:none;height:calc(78px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center}
+.splash-loader{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff22;border-top-color:#ffffffe6;border-right-color:#ffffff66;animation:splashSpin .9s cubic-bezier(.5,.1,.5,.9) infinite,splashFade .8s ease .5s backwards;box-shadow:0 0 18px #ffffff14}
+@keyframes splashFade{from{opacity:0}to{opacity:1}}
+@keyframes splashZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes splashSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash-gif{animation:splashFade .6s ease forwards}.splash-loader{animation-duration:1.8s}}
+body.splashing{overflow:hidden}
 @keyframes splashTile{to{opacity:1;transform:none}}
 header{background:var(--green);color:white;position:sticky;top:0;z-index:8;box-shadow:0 3px 15px #003b2a35}
 .head{max-width:1280px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:15px}
@@ -80,20 +76,13 @@ details{background:#f7faf8;border:1px solid var(--line);border-radius:10px;paddi
 @media(max-width:1000px){.catgrid{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.brand{min-width:auto}}
 @media(max-width:700px){.head{flex-wrap:wrap;gap:9px;padding:10px}.brand{flex:1}.brand img{width:44px;height:38px}.brand strong{font-size:15px}.search{order:3;flex-basis:100%}.headbtn{padding:9px;font-size:12px}nav{gap:18px;padding:11px 13px}.wrap{padding:0 12px;margin:14px auto}.hero{grid-template-columns:1fr;padding:23px;min-height:210px}.hero h1{font-size:25px}.hero p{font-size:13px}.logoHero{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pic{height:145px;font-size:48px}.card{padding:9px}.card h3{font-size:13px;min-height:45px}.price{font-size:17px}.catgrid{gap:8px}.cat{padding:12px 4px}.cat span{font-size:25px}.cat b{font-size:11px}.section h2{font-size:17px}.features{grid-template-columns:1fr;gap:9px}}
 @media(max-width:380px){.headbtn{font-size:11px;padding:8px 7px}.pic{height:120px}.cat b{font-size:10px}}
-@media(max-height:640px){.splash-grid{max-width:230px}.splash-gif{display:none}}
 </style>
 </head>
-<body>
+<body class="splashing">
 
-<div id="splash" aria-label="شاشة استقبال Sharkia Shopping">
- <div class="splash-content">
-  <img class="splash-logo" src="1797798220752.png" alt="شعار الشرقية للتسوق">
-  <img class="splash-gif" src="intro.gif" alt="" onerror="this.style.display='none'">
-  <div class="splash-title">Sharkia Shopping</div>
-  <div class="splash-subtitle">الشرقية للتسوق</div>
-  <div class="splash-welcome">مرحبًا بك في متجرك</div>
-  <div class="splash-track"><div class="splash-progress"></div></div>
- </div>
+<div id="splash" role="img" aria-label="Sharkia Shopping">
+ <div class="splash-stage"><img class="splash-gif" id="splashImg" src="intro.gif" alt="" decoding="async" fetchpriority="high"></div>
+ <div class="splash-foot"><div class="splash-loader" aria-hidden="true"></div></div>
 </div>
 
 <header><div class="head">
@@ -1008,7 +997,18 @@ function finishSplashIfReady(){
  splashFinished=true;
  const splash=E("splash");
  if(splash)splash.classList.add("hide");
+ document.body.classList.remove("splashing");
 }
+/* لون الخلفية يتناسق مع حواف الصورة */
+(function(){const im=E("splashImg"),sp=E("splash");if(!im||!sp)return;
+ function tone(){try{const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;
+  const c=document.createElement("canvas");c.width=c.height=8;const x=c.getContext("2d");
+  x.drawImage(im,0,0,w,h,0,0,8,8);
+  const pts=[[0,0],[7,0],[0,7],[7,7],[3,0],[4,0],[3,7],[4,7]];let r=0,g=0,b=0;
+  pts.forEach(([i,j])=>{const d=x.getImageData(i,j,1,1).data;r+=d[0];g+=d[1];b+=d[2]});
+  const n=pts.length;sp.style.setProperty("--splash-bg","rgb("+Math.round(r/n)+","+Math.round(g/n)+","+Math.round(b/n)+")")}catch(e){}}
+ if(im.complete)tone();else im.addEventListener("load",tone,{once:true});
+})();
 setTimeout(()=>{splashElapsed=true;finishSplashIfReady()},5000);
 setTimeout(()=>{splashElapsed=true;authReady=true;finishSplashIfReady()},6500);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("SW",e)))}
