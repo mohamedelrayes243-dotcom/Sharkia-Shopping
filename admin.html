@@ -75,7 +75,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <nav>
 <button class="active" data-page="home">الإحصائيات</button>
 <button data-page="products">المنتجات</button>
-<button data-page="foods">🍽️ المأكولات</button>
 <button data-page="categories">الأقسام</button>
 <button data-page="inventory">المخزون</button>
 <button data-page="discounts">خصومات المنتجات</button>
@@ -105,7 +104,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <div class="panel">
 <h3>اختصارات</h3>
 <button class="primary" onclick="showPage('products')">إدارة المنتجات</button>
-<button class="secondary" onclick="showPage('foods')">🍽️ المأكولات</button>
 <button class="secondary" onclick="showPage('orders')">عرض الطلبات</button>
 <button class="secondary" onclick="showPage('categories')">الأقسام</button>
 <button class="secondary" onclick="showPage('reports')">التقارير</button>
@@ -167,50 +165,6 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <input id="productSearch" placeholder="بحث بالاسم أو الكود..." oninput="filterProducts()">
 <button class="secondary small" id="refreshProducts">تحديث المنتجات</button>
 <div id="productsList">جاري التحميل...</div>
-</div>
-</section>
-
-<section id="foodsPage" class="hidden">
-<h2>🍽️ إدارة المأكولات والمطاعم</h2>
-<div class="panel">
-<h3 id="foodFormTitle">إضافة وجبة جديدة</h3>
-<form id="foodForm">
-<input type="hidden" id="foodId">
-<label>اسم الوجبة</label>
-<input id="foodName" required placeholder="مثال: وجبة شاورما دجاج">
-<div class="two">
-<div><label>السعر بالجنيه</label><input id="foodPrice" type="number" min="0" step="0.01" required></div>
-<div><label>اسم المطعم</label><input id="foodRestaurant" placeholder="اسم المطعم"></div>
-</div>
-<label>رفع صورة من الجهاز</label>
-<input id="foodImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-<div id="foodImagePreview"></div>
-<label>أو رابط صورة مباشر</label>
-<input id="foodImage" type="url" placeholder="https://...">
-<label>وصف الوجبة</label><textarea id="foodDescription"></textarea>
-<div class="two">
-<div><label>الكمية المتاحة (اتركها فارغة لو غير محدودة)</label><input id="foodStock" type="number" min="0" step="1"></div>
-<div><label>التقييم (من 5)</label><input id="foodRating" type="number" min="0" max="5" step="0.1"></div>
-</div>
-<div class="panel" style="background:#f8fafc">
-<h3>🏷️ خصم الوجبة</h3>
-<div class="form-check"><input id="foodDiscountActive" type="checkbox"><label for="foodDiscountActive">تفعيل الخصم</label></div>
-<div class="two">
-<div><label>نوع الخصم</label><select id="foodDiscountType"><option value="percentage">نسبة مئوية %</option><option value="fixed">مبلغ ثابت بالجنيه</option></select></div>
-<div><label>قيمة الخصم</label><input id="foodDiscountValue" type="number" min="0" step="0.01" value="0"></div>
-</div>
-</div>
-<div class="form-check"><input id="foodActive" type="checkbox" checked><label for="foodActive">الوجبة متاحة للطلب (تظهر في المتجر)</label></div>
-<button class="primary" type="submit">حفظ الوجبة</button>
-<button class="secondary" type="button" id="cancelFood">إلغاء التعديل</button>
-</form>
-<div id="foodMessage" class="message"></div>
-</div>
-<div class="panel">
-<h3>الوجبات الموجودة</h3>
-<input id="foodSearch" placeholder="بحث بالاسم أو المطعم..." oninput="filterFoods()">
-<button class="secondary small" id="refreshFoods">تحديث الوجبات</button>
-<div id="foodsList">جاري التحميل...</div>
 </div>
 </section>
 
@@ -408,7 +362,7 @@ const db=firebase.firestore();
 const ADMIN_UID="yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
 const $=id=>document.getElementById(id);
 const SV=()=>firebase.firestore.FieldValue.serverTimestamp();
-const PAGES=["home","products","foods","categories","inventory","discounts","coupons","orders","customers","messages","notifications","merchants","reports","settings"];
+const PAGES=["home","products","categories","inventory","discounts","coupons","orders","customers","messages","notifications","merchants","reports","settings"];
 const STATUSES=["جديد","تم التأكيد","قيد التجهيز","خرج للتوصيل","تم التسليم","ملغي","مسترجع"];
 const LEGACY={pending:"جديد",confirmed:"تم التأكيد",preparing:"قيد التجهيز",shipped:"خرج للتوصيل","تم الشحن":"خرج للتوصيل",delivered:"تم التسليم","مكتمل":"تم التسليم",cancelled:"ملغي"};
 const normStatus=s=>LEGACY[s]||s||"جديد";
@@ -462,7 +416,6 @@ function showPage(page){
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  if(page==="home")loadDashboard();
  if(page==="products"){loadCategories();loadProducts()}
- if(page==="foods")loadFoods();
  if(page==="categories")loadCategoryList();
  if(page==="inventory")loadInventory();
  if(page==="discounts")loadDiscounts();
@@ -656,92 +609,6 @@ $("productForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;button.textContent="حفظ المنتج"}
 });
 $("refreshProducts").onclick=async()=>{await loadCategories();await loadProducts()};
-
-/* ===== إدارة المأكولات (مجموعة foods) ===== */
-let foodsCache=[],foodImageFile=null,foodPreviewUrl=null;
-$("foodImageFile").addEventListener("change",e=>{
- foodImageFile=e.target.files?.[0]||null;
- const box=$("foodImagePreview");box.innerHTML="";
- if(foodPreviewUrl){URL.revokeObjectURL(foodPreviewUrl);foodPreviewUrl=null}
- if(!foodImageFile)return;
- const allowed=["image/jpeg","image/png","image/webp","image/gif"];
- if(!allowed.includes(foodImageFile.type)||foodImageFile.size>50*1024*1024){foodImageFile=null;e.target.value="";msg("foodMessage","نوع أو حجم الصورة غير مدعوم.","error");return}
- foodPreviewUrl=URL.createObjectURL(foodImageFile);
- box.innerHTML=`<img src="${foodPreviewUrl}" style="width:130px;height:130px;object-fit:cover;border-radius:12px">`;
-});
-function foodCard(doc,d){
- const item=document.createElement("div");item.className="item";
- const image=d.imageUrl||d.image||"";
- let discount="";
- if(d.discountActive)discount=isDiscountActive(d)?`<p><span class="badge">خصم ${safe(discountText(d.discountType,d.discountValue))}</span></p>`:`<p><span class="badge off">خصم غير سارٍ حالياً</span></p>`;
- item.innerHTML=`<img src="${safe(image)}" onerror="this.style.display='none'">
- <div class="item-info"><strong>${safe(d.name||"وجبة بدون اسم")}</strong>
- <p>المطعم: ${safe(d.restaurant||"غير محدد")}</p><p>السعر: ${money(d.price)}</p>${discount}<p>المتاح: ${d.stock??"غير محدود"}</p>
- <p>${d.active===false?'<span class="badge off">مخفية</span>':'<span class="badge">ظاهرة في المتجر</span>'}</p></div>
- <div class="actions"><button class="primary small" data-edit>تعديل</button><button class="secondary small" data-toggle>${d.active===false?"تفعيل":"إيقاف"}</button><button class="danger small" data-delete>حذف</button></div>`;
- item.querySelector("[data-edit]").onclick=()=>editFood(doc.id,d);
- item.querySelector("[data-toggle]").onclick=async()=>{try{await db.collection("foods").doc(doc.id).update({active:d.active===false,updatedAt:SV()});logOp("food-toggle",d.name);await loadFoods()}catch(err){alert(err.message)}};
- item.querySelector("[data-delete]").onclick=async()=>{if(!confirm("هل أنت متأكد من حذف الوجبة؟"))return;try{await db.collection("foods").doc(doc.id).delete();logOp("food-delete",d.name);await loadFoods()}catch(err){alert(err.message)}};
- return item;
-}
-async function loadFoods(){
- const list=$("foodsList");list.textContent="جاري تحميل الوجبات...";
- try{
-  const snap=await db.collection("foods").get();
-  foodsCache=[];snap.forEach(doc=>foodsCache.push({doc,d:doc.data()||{}}));
-  filterFoods();
- }catch(err){list.textContent="تعذر تحميل الوجبات: "+err.message}
-}
-function filterFoods(){
- const list=$("foodsList"),q=($("foodSearch").value||"").toLowerCase().trim();
- list.innerHTML="";
- const arr=foodsCache.filter(x=>!q||(String(x.d.name||"")+" "+String(x.d.restaurant||"")).toLowerCase().includes(q));
- if(!arr.length){list.textContent=foodsCache.length?"لا نتائج مطابقة.":"لا توجد وجبات حتى الآن.";return}
- arr.forEach(x=>list.appendChild(foodCard(x.doc,x.d)));
-}
-function editFood(id,d){
- $("foodId").value=id;$("foodName").value=d.name||"";$("foodPrice").value=d.price??"";$("foodRestaurant").value=d.restaurant||"";
- $("foodDescription").value=d.description||"";$("foodStock").value=d.stock??"";$("foodRating").value=d.rating??"";
- $("foodImage").value=d.imageUrl||d.image||"";$("foodImageFile").value="";foodImageFile=null;$("foodImagePreview").innerHTML="";
- $("foodDiscountActive").checked=d.discountActive===true;$("foodDiscountType").value=d.discountType||"percentage";$("foodDiscountValue").value=d.discountValue??0;
- $("foodActive").checked=d.active!==false;
- $("foodFormTitle").textContent="تعديل الوجبة";
- showPage("foods");window.scrollTo({top:0,behavior:"smooth"});
-}
-function resetFoodForm(){
- $("foodForm").reset();$("foodId").value="";$("foodActive").checked=true;$("foodDiscountActive").checked=false;$("foodDiscountValue").value=0;$("foodDiscountType").value="percentage";
- $("foodFormTitle").textContent="إضافة وجبة جديدة";$("foodImageFile").value="";$("foodImagePreview").innerHTML="";$("foodMessage").textContent="";foodImageFile=null;
- if(foodPreviewUrl){URL.revokeObjectURL(foodPreviewUrl);foodPreviewUrl=null}
-}
-$("cancelFood").onclick=resetFoodForm;
-$("refreshFoods").onclick=loadFoods;
-let foodSaving=false;
-$("foodForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(foodSaving)return;
- const id=$("foodId").value,name=$("foodName").value.trim(),price=Number($("foodPrice").value);
- if(!name||!Number.isFinite(price)||price<0){msg("foodMessage","تأكد من اسم الوجبة والسعر.","error");return}
- const discountActive=$("foodDiscountActive").checked,discountType=$("foodDiscountType").value,discountValue=Number($("foodDiscountValue").value)||0;
- if(discountActive&&discountValue<=0){msg("foodMessage","أدخل قيمة خصم أكبر من صفر.","error");return}
- if(discountActive&&discountType==="percentage"&&discountValue>100){msg("foodMessage","نسبة الخصم لا يمكن أن تتجاوز 100%.","error");return}
- if(discountActive&&discountType==="fixed"&&discountValue>price){msg("foodMessage","الخصم الثابت أكبر من سعر الوجبة.","error");return}
- foodSaving=true;
- const button=$("foodForm").querySelector('[type="submit"]');button.disabled=true;button.textContent="جاري الحفظ...";
- try{
-  const stockRaw=$("foodStock").value;
-  const f={name,price,restaurant:$("foodRestaurant").value.trim(),description:$("foodDescription").value.trim(),
-   rating:Number($("foodRating").value)||0,stock:stockRaw===""?null:(Number(stockRaw)||0),
-   active:$("foodActive").checked,discountActive,discountType,discountValue,discountStartAt:null,discountEndAt:null,updatedAt:SV()};
-  if(foodImageFile){msg("foodMessage","جاري رفع الصورة...");const u=await uploadProductImage(foodImageFile);f.image=u;f.imageUrl=u}
-  else{const image=$("foodImage").value.trim();if(image){f.image=image;f.imageUrl=image}}
-  if(id){await db.collection("foods").doc(id).update(f);msg("foodMessage","تم تحديث الوجبة بنجاح.")}
-  else{f.createdAt=SV();await db.collection("foods").add(f);msg("foodMessage","تمت إضافة الوجبة بنجاح.")}
-  logOp(id?"food-update":"food-add",name);
-  resetFoodForm();await loadFoods();
- }catch(err){msg("foodMessage","حدث خطأ: "+err.message,"error")}
- finally{foodSaving=false;button.disabled=false;button.textContent="حفظ الوجبة"}
-});
-
 
 /* المخزون */
 async function loadInventory(){
