@@ -21,11 +21,10 @@ jobs:
             -keysize 2048 \
             -validity 10000 \
             -storepass "$STORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
             -dname "CN=Sharkia Shopping, OU=App, O=Sharkia, L=Egypt, ST=Egypt, C=EG"
         env:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
       - name: Encode signing key
         run: base64 -w 0 sharkia-release.jks > sharkia-release.txt
