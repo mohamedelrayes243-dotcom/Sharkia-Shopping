@@ -343,7 +343,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </div>
 </div>
 
-<footer>Sharkia Shopping © 2026 · نسخة 3</footer>
+<footer>Sharkia Shopping © 2026 · نسخة 4</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -440,7 +440,7 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 if(new URLSearchParams(location.search).get("role")==="merchant"){$("loginTitle").textContent="🛍️ دخول التاجر";$("email").placeholder="اسم مستخدم التاجر";$("loginForm").querySelector("button").textContent="دخول التاجر"}
 const toEmail=u=>u.includes("@")?u:u.toLowerCase()+"@merchants.sharkia-shopping.app";
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=e.target.querySelector("button");if(btn.disabled)return;btn.disabled=true;
+ e.preventDefault();const btn=e.target.querySelector("button");if(btn.disabled)return;if(window.Notification&&Notification.permission==="default")Notification.requestPermission();btn.disabled=true;
  msg("loginMessage","جاري تسجيل الدخول...");
  try{await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);await auth.signInWithEmailAndPassword(toEmail($("email").value.trim()),$("password").value)}
  catch(err){msg("loginMessage",err.code==="auth/too-many-requests"?"محاولات كتير، استنى شوية وجرب تاني":err.code==="auth/network-request-failed"?"مفيش اتصال بالإنترنت":"اسم المستخدم أو كلمة المرور غلط","error")}
@@ -858,9 +858,19 @@ function watchRequests(){
  stopWatch=db.collection("requests").where("status","==","pending").onSnapshot(snap=>{
   pending=snap.docs;const n=pending.length;
   $("reqCount").textContent=n;$("reqCount").classList.toggle("hidden",!n);
-  if(n>seen&&window.Notification&&Notification.permission==="granted"){try{new Notification("طلب تاجر جديد بانتظار موافقتك")}catch(e){}}
+  snap.docChanges().filter(c=>c.type==="added").forEach(c=>{const r=c.doc.data();notifyAdmin("التاجر "+r.merchantName+" طلب "+TYPES[r.type]+": "+r.productName)});
   seen=n;loadRequests();
  },err=>{$("requestsList").textContent="تعذر التحميل: "+err.message});
+}
+function notifyAdmin(text){
+ let box=$("toasts");
+ if(!box){box=document.createElement("div");box.id="toasts";box.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:9999;max-width:420px;margin:auto";document.body.appendChild(box)}
+ const t=document.createElement("div");t.textContent="🔔 "+text;t.style.cssText="background:#146c43;color:#fff;padding:12px;border-radius:10px;margin-bottom:6px;cursor:pointer";
+ t.onclick=()=>{t.remove();showPage("requests")};box.appendChild(t);setTimeout(()=>t.remove(),15000);
+ if(window.Notification&&Notification.permission==="granted"){
+  const plain=()=>{try{new Notification(text)}catch(e){}};
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(g=>g?g.showNotification(text):plain()).catch(plain);else plain();
+ }
 }
 function loadRequests(){
  const t=$("requestsList");t.innerHTML=pending.length?"":'<div class="empty">لا توجد طلبات.</div>';
