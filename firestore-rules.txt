@@ -1,0 +1,14 @@
+// ضيف الأجزاء دي داخل match /databases/{database}/documents { ... } في قواعدك الحالية
+// مهم: احذف أي قاعدة قديمة بتسمح لأي مستخدم مسجل يكتب في products أو categories أو merchants أو requests
+// (ومنها match /{document=**}) لأن القواعد بتتجمع ولو واحدة سمحت الطلب هيعدي
+function isAdmin() { return request.auth != null && request.auth.uid == 'yhYwjrlNYQWkO4nFvbBmhHS0E1u1'; }
+function isMerchant() { return request.auth != null && exists(/databases/$(database)/documents/merchants/$(request.auth.uid)); }
+
+match /products/{id}   { allow read: if true; allow write: if isAdmin(); }
+match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
+match /merchants/{id}  { allow read: if isAdmin() || (request.auth != null && request.auth.uid == id); allow write: if isAdmin(); }
+match /requests/{id} {
+  allow read: if isAdmin() || (isMerchant() && resource.data.merchantUid == request.auth.uid);
+  allow create: if isMerchant() && request.resource.data.merchantUid == request.auth.uid && request.resource.data.status == 'pending';
+  allow update, delete: if isAdmin();
+}

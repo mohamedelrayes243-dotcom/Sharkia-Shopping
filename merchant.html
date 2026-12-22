@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التاجر</title>
+<style>body{font-family:system-ui,sans-serif;background:#f3f5f4;color:#17201c;max-width:600px;margin:auto;padding:16px}section{background:#fff;padding:16px;border-radius:10px;margin-bottom:14px}input,select,textarea,button{width:100%;box-sizing:border-box;padding:11px;margin:5px 0;font:inherit;border:1px solid #bbc5c0;border-radius:8px}button{background:#146c43;color:#fff;border:0}button.no{background:#a52a2a}[hidden]{display:none}.item{border-top:1px solid #ddd;padding:8px 0}</style></head><body>
+<h2 id="hello">لوحة التاجر</h2><p id="note"></p>
+<main id="main" hidden>
+<section><h3>طلب إضافة منتج</h3><form id="add"><input id="name" placeholder="اسم المنتج" required><input id="price" type="number" min="0" step="0.01" placeholder="السعر" required><input id="stock" type="number" min="0" placeholder="الكمية" required><select id="cat" required></select><input id="image" type="url" placeholder="رابط الصورة"><textarea id="desc" placeholder="الوصف"></textarea><button>إرسال للمدير</button></form></section>
+<section><h3>خصم أو إلغاء منتج</h3><select id="product"></select><input id="percent" type="number" min="1" max="100" placeholder="نسبة الخصم %"><button id="disc">طلب خصم</button><button id="del" class="no">طلب إلغاء المنتج</button></section>
+<section><h3>طلباتي</h3><div id="mine"></div></section>
+<button id="out" class="no">تسجيل الخروج</button></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyA0unzu0q_DXKIdeek-Wy-Ua_hFDRbzbwg",
+authDomain:"sharkia-shopping.firebaseapp.com",
+projectId:"sharkia-shopping",
+storageBucket:"sharkia-shopping.firebasestorage.app",
+messagingSenderId:"541725943499",
+appId:"1:541725943499:web:d4e8c81179a96a84791d4e",
+measurementId:"G-5M6VJWM9P2"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+
+const staffApp=firebase.apps.find(a=>a.name==="staff")||firebase.initializeApp(firebaseConfig,"staff");
+const auth=staffApp.auth(),db=staffApp.firestore(),$=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const AR={pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض",add:"إضافة",delete:"إلغاء",discount:"خصم"};
+let me,myName,cats={},products={},subs=[];
+const fail=e=>$("note").textContent="حصل خطأ: "+e.message;
+auth.onAuthStateChanged(async user=>{
+ subs.forEach(f=>f());subs=[];$("main").hidden=true;
+ if(!user){location.href="admin.html?role=merchant";return}
+ try{
+  const m=await db.collection("merchants").doc(user.uid).get();
+  if(!m.exists){await auth.signOut();return}
+  me=user.uid;myName=m.data().name;$("hello").textContent="أهلاً "+myName;$("main").hidden=false;
+  subs.push(db.collection("categories").onSnapshot(s=>{cats={};s.forEach(d=>{if(d.data().active)cats[d.id]=d.data().name});options("cat",cats,"اختر القسم")},fail));
+  subs.push(db.collection("products").onSnapshot(s=>{products={};s.forEach(d=>products[d.id]=d.data().name);options("product",products,"اختر المنتج")},fail));
+  subs.push(db.collection("requests").where("merchantUid","==",me).onSnapshot(s=>{$("mine").innerHTML=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>`<div class="item">${AR[r.type]}: ${safe(r.productName)} <strong>${AR[r.status]}</strong></div>`).join("")||"لا توجد طلبات"},fail));
+ }catch(e){fail(e)}
+});
+function options(id,map,first){const v=$(id).value;$(id).innerHTML=`<option value="">${first}</option>`+Object.entries(map).map(([k,n])=>`<option value="${safe(k)}">${safe(n)}</option>`).join("");$(id).value=map[v]?v:""}
+async function send(type,productName,data,productId=""){
+ try{await db.collection("requests").add({type,productName,data,productId,merchantUid:me,merchantName:myName,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("note").textContent="اتبعت للمدير، مستني الموافقة.";return true}catch(e){fail(e)}
+}
+$("add").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
+ const d={name:$("name").value.trim(),price:+$("price").value,stock:+$("stock").value,categoryId:$("cat").value,categoryName:cats[$("cat").value],image:$("image").value.trim(),description:$("desc").value.trim()};
+ if(await send("add",d.name,d))e.target.reset();b.disabled=false};
+$("disc").onclick=()=>{const id=$("product").value,v=+$("percent").value;if(!id||!(v>0&&v<=100)){$("note").textContent="اختر المنتج ونسبة من 1 إلى 100";return}send("discount",products[id],{discountValue:v,discountType:"percentage"},id)};
+$("del").onclick=()=>{const id=$("product").value;if(!id){$("note").textContent="اختر المنتج";return}send("delete",products[id],{},id)};
+$("out").onclick=()=>auth.signOut();
+</script></body></html>
