@@ -60,8 +60,8 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <h2>🔐 دخول الإدارة</h2>
 <p>سجل الدخول بحساب المدير.</p>
 <form id="loginForm">
-<label>البريد الإلكتروني</label>
-<input id="email" type="email" required placeholder="البريد الإلكتروني">
+<label>الإيميل أو اسم المستخدم</label>
+<input id="email" type="text" required autocomplete="username" placeholder="إيميل المدير أو اسم مستخدم التاجر">
 <label>كلمة المرور</label>
 <input id="password" type="password" required placeholder="كلمة المرور">
 <button class="primary" type="submit" style="width:100%">دخول لوحة الإدارة</button>
@@ -84,6 +84,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <button data-page="messages">الرسائل</button>
 <button data-page="notifications">الإشعارات</button>
 <button data-page="merchants">التجار</button>
+<button data-page="requests">الموافقات <span id="reqCount" class="badge hidden"></span></button>
 <button data-page="reports">التقارير</button>
 <button data-page="settings">الإعدادات</button>
 </nav>
@@ -286,12 +287,15 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <div class="panel"><h3>آخر الإشعارات</h3><div id="noticesList">جاري التحميل...</div></div>
 </section>
 
+<section id="requestsPage" class="hidden"><div class="panel"><h3>طلبات التجار</h3><div id="requestsList"></div></div></section>
+
 <section id="merchantsPage" class="hidden">
 <h2>🏪 التجار</h2>
 <div class="panel">
 <h3 id="merchantFormTitle">إضافة تاجر</h3>
 <form id="merchantForm">
 <input type="hidden" id="merchantId">
+<div id="merchantAccount"><label>اسم المستخدم (إنجليزي)</label><input id="merchantUser" autocomplete="off" dir="ltr"><label>كلمة المرور (6 على الأقل)</label><input id="merchantPass" type="password" autocomplete="new-password"></div>
 <div class="two">
 <div><label>اسم التاجر</label><input id="merchantName" required></div>
 <div><label>الهاتف</label><input id="merchantPhone"></div>
@@ -362,7 +366,7 @@ const db=firebase.firestore();
 const ADMIN_UID="yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
 const $=id=>document.getElementById(id);
 const SV=()=>firebase.firestore.FieldValue.serverTimestamp();
-const PAGES=["home","products","categories","inventory","discounts","coupons","orders","customers","messages","notifications","merchants","reports","settings"];
+const PAGES=["home","products","categories","inventory","discounts","coupons","orders","customers","messages","notifications","merchants","requests","reports","settings"];
 const STATUSES=["جديد","تم التأكيد","قيد التجهيز","خرج للتوصيل","تم التسليم","ملغي","مسترجع"];
 const LEGACY={pending:"جديد",confirmed:"تم التأكيد",preparing:"قيد التجهيز",shipped:"خرج للتوصيل","تم الشحن":"خرج للتوصيل",delivered:"تم التسليم","مكتمل":"تم التسليم",cancelled:"ملغي"};
 const normStatus=s=>LEGACY[s]||s||"جديد";
@@ -425,22 +429,26 @@ function showPage(page){
  if(page==="messages"){loadCustomerSelects();loadSent("messages","messagesList")}
  if(page==="notifications"){loadCustomerSelects();loadSent("notifications","noticesList")}
  if(page==="merchants")loadMerchants();
+ if(page==="requests")loadRequests();
  if(page==="reports")loadReports();
  if(page==="settings")loadSettings();
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 /* تسجيل الدخول */
+const toEmail=u=>u.includes("@")?u:u.toLowerCase()+"@merchants.sharkia-shopping.app";
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();msg("loginMessage","جاري تسجيل الدخول...");
- try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}
- catch(err){msg("loginMessage",err.message,"error")}
+ e.preventDefault();const btn=e.target.querySelector("button");if(btn.disabled)return;btn.disabled=true;
+ msg("loginMessage","جاري تسجيل الدخول...");
+ try{await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);await auth.signInWithEmailAndPassword(toEmail($("email").value.trim()),$("password").value)}
+ catch(err){msg("loginMessage",err.code==="auth/too-many-requests"?"محاولات كتير، استنى شوية وجرب تاني":err.code==="auth/network-request-failed"?"مفيش اتصال بالإنترنت":"اسم المستخدم أو كلمة المرور غلط","error")}
+ finally{btn.disabled=false}
 });
 auth.onAuthStateChanged(async user=>{
  if(!user){$("loginSection").style.display="block";$("app").style.display="none";$("logoutBtn").classList.add("hidden");return}
- if(user.uid!==ADMIN_UID){await auth.signOut();msg("loginMessage","هذا الحساب ليس لديه صلاحية الإدارة","error");return}
+ if(user.uid!==ADMIN_UID){const m=await db.collection("merchants").doc(user.uid).get().catch(()=>null);if(m&&m.exists&&m.data().username){location.href="merchant.html";return}await auth.signOut();msg("loginMessage","هذا الحساب ليس لديه صلاحية الإدارة","error");return}
  $("loginSection").style.display="none";$("app").style.display="block";$("logoutBtn").classList.remove("hidden");
- await loadCategories();await loadDashboard();await loadProducts();await loadCoupons();
+ watchRequests();await loadCategories();await loadDashboard();await loadProducts();await loadCoupons();
 });
 $("logoutBtn").addEventListener("click",async()=>{try{await auth.signOut()}catch(err){alert("تعذر تسجيل الخروج: "+err.message)}});
 
@@ -803,13 +811,13 @@ async function loadSent(collection,target){
 }
 
 /* التجار */
-function resetMerchantForm(){$("merchantForm").reset();$("merchantId").value="";$("merchantFormTitle").textContent="إضافة تاجر";$("merchantMessage").textContent=""}
+function resetMerchantForm(){$("merchantAccount").classList.remove("hidden");$("merchantForm").reset();$("merchantId").value="";$("merchantFormTitle").textContent="إضافة تاجر";$("merchantMessage").textContent=""}
 $("cancelMerchant").onclick=resetMerchantForm;
 $("merchantForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const id=$("merchantId").value,data={name:$("merchantName").value.trim(),phone:$("merchantPhone").value.trim(),email:$("merchantEmail").value.trim(),notes:$("merchantNotes").value.trim(),updatedAt:SV()};
  try{
-  if(id)await db.collection("merchants").doc(id).update(data);else{data.createdAt=SV();await db.collection("merchants").add(data)}
+  if(id)await db.collection("merchants").doc(id).update(data);else await createMerchant(data);
   logOp(id?"merchant-update":"merchant-add",data.name);resetMerchantForm();msg("merchantMessage","تم حفظ التاجر.");loadMerchants();
  }catch(err){msg("merchantMessage","تعذر الحفظ: "+err.message,"error")}
 });
@@ -820,12 +828,60 @@ async function loadMerchants(){
   if(snap.empty){t.innerHTML='<div class="empty">لا يوجد تجار.</div>';return}
   snap.forEach(doc=>{
    const d=doc.data()||{},row=document.createElement("div");row.className="item";
-   row.innerHTML=`<div class="item-info"><strong>${safe(d.name||d.fullName||d.displayName||d.email||"بدون اسم")}</strong><p>${safe(d.phone||"")} ${safe(d.email||"")}</p><p>${safe(d.notes||"")}</p></div><div class="actions"><button class="primary small" data-e>تعديل</button><button class="danger small" data-d>حذف</button></div>`;
-   row.querySelector("[data-e]").onclick=()=>{$("merchantId").value=doc.id;$("merchantName").value=d.name||d.fullName||"";$("merchantPhone").value=d.phone||"";$("merchantEmail").value=d.email||"";$("merchantNotes").value=d.notes||"";$("merchantFormTitle").textContent="تعديل التاجر";window.scrollTo({top:0,behavior:"smooth"})};
+   row.innerHTML=`<div class="item-info"><strong>${safe(d.name||d.fullName||d.displayName||d.email||"بدون اسم")}</strong><p>${safe(d.phone||"")} ${safe(d.email||"")}</p><p>${safe(d.notes||"")}</p><p>${d.username?"اسم المستخدم: "+safe(d.username):"بدون حساب دخول"}</p></div><div class="actions"><button class="primary small" data-e>تعديل</button><button class="danger small" data-d>حذف</button></div>`;
+   row.querySelector("[data-e]").onclick=()=>{$("merchantAccount").classList.add("hidden");$("merchantId").value=doc.id;$("merchantName").value=d.name||d.fullName||"";$("merchantPhone").value=d.phone||"";$("merchantEmail").value=d.email||"";$("merchantNotes").value=d.notes||"";$("merchantFormTitle").textContent="تعديل التاجر";window.scrollTo({top:0,behavior:"smooth"})};
    row.querySelector("[data-d]").onclick=async()=>{if(!confirm("حذف التاجر؟"))return;try{await db.collection("merchants").doc(doc.id).delete();logOp("merchant-delete",d.name);loadMerchants()}catch(err){alert(err.message)}};
    t.appendChild(row);
   });
  }catch(err){t.textContent="تعذر التحميل: "+err.message}
+}
+
+async function createMerchant(data){
+ const u=$("merchantUser").value.trim().toLowerCase(),p=$("merchantPass").value;
+ if(!/^[a-z0-9._]{3,20}$/.test(u)||p.length<6)throw new Error("اسم المستخدم 3-20 حرف إنجليزي أو رقم، وكلمة المرور 6 على الأقل");
+ const sec=firebase.apps.find(a=>a.name==="creator")||firebase.initializeApp(firebaseConfig,"creator");
+ await sec.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+ const {user}=await sec.auth().createUserWithEmailAndPassword(toEmail(u),p);
+ try{await db.collection("merchants").doc(user.uid).set({...data,username:u,createdAt:SV()})}
+ catch(err){await user.delete();throw err}
+ await sec.auth().signOut();
+}
+
+/* موافقات التجار */
+const TYPES={add:"إضافة منتج",delete:"إلغاء منتج",discount:"خصم"};
+let stopWatch,pending=[],seen=0;
+function watchRequests(){
+ if(stopWatch)return;
+ if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+ stopWatch=db.collection("requests").where("status","==","pending").onSnapshot(snap=>{
+  pending=snap.docs;const n=pending.length;
+  $("reqCount").textContent=n;$("reqCount").classList.toggle("hidden",!n);
+  if(n>seen&&window.Notification&&Notification.permission==="granted"){try{new Notification("طلب تاجر جديد بانتظار موافقتك")}catch(e){}}
+  seen=n;loadRequests();
+ },err=>{$("requestsList").textContent="تعذر التحميل: "+err.message});
+}
+function loadRequests(){
+ const t=$("requestsList");t.innerHTML=pending.length?"":'<div class="empty">لا توجد طلبات.</div>';
+ pending.forEach(doc=>{
+  const r=doc.data(),d=r.data||{},row=document.createElement("div");row.className="item";
+  const info=r.type==="add"?`السعر: ${money(d.price)} | الكمية: ${safe(d.stock)} | القسم: ${safe(d.categoryName)}<br>${safe(d.description)}<br>${safe(d.image)}`:r.type==="discount"?`الخصم: ${safe(discountText(d.discountType,d.discountValue))}`:"";
+  row.innerHTML=`<div class="item-info"><strong>${safe(TYPES[r.type])}: ${safe(r.productName)}</strong><p>التاجر: ${safe(r.merchantName)}</p><p>${info}</p></div><div class="actions"><button class="primary small">موافقة</button><button class="danger small">رفض</button></div>`;
+  row.querySelector(".primary").onclick=()=>decide(doc.ref,true);
+  row.querySelector(".danger").onclick=()=>decide(doc.ref,false);
+  t.appendChild(row);
+ });
+}
+async function decide(ref,ok){
+ try{await db.runTransaction(async tx=>{
+  const r=(await tx.get(ref)).data();if(!r||r.status!=="pending")return;
+  if(ok){const d=r.data||{},products=db.collection("products");
+   if(r.type==="add")tx.set(products.doc(),{name:String(d.name),price:Number(d.price),stock:Number(d.stock),categoryId:d.categoryId,categoryName:d.categoryName,description:String(d.description||""),image:String(d.image||""),imageUrl:String(d.image||""),images:[],soldCount:0,rating:0,active:true,showOnHome:false,discountActive:false,createdAt:SV(),updatedAt:SV()});
+   if(r.type==="delete")tx.delete(products.doc(r.productId));
+   if(r.type==="discount"){const v=Number(d.discountValue);if(!(v>0&&v<=100))throw new Error("نسبة خصم غير صالحة");tx.update(products.doc(r.productId),{discountActive:true,discountType:"percentage",discountValue:v,discountStartAt:null,discountEndAt:null,updatedAt:SV()})}
+  }
+  tx.update(ref,{status:ok?"approved":"rejected",decidedAt:SV()});
+ });logOp(ok?"request-approve":"request-reject",ref.id)}
+ catch(err){alert("تعذر تنفيذ القرار: "+err.message)}
 }
 
 /* التقارير */
