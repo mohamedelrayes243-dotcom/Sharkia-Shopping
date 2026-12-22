@@ -497,6 +497,9 @@ function showAuth(mode,error=""){
  <button class="secondary wide" onclick="closeModal()">المتابعة كزائر</button>
  <p class="muted">يمكنك تصفح المنتجات كزائر، لكن تأكيد الطلب يتطلب تسجيل الدخول.</p>`);
 }
+function welcome(name){
+ modal("مرحبًا بك",`<p>أهلاً ${safeText(name||"بيك")}، نورت الشرقية للتسوق.</p><button class="primary wide" onclick="closeModal()">ابدأ التسوق</button>`);
+}
 async function emailAuth(e,mode){
  e.preventDefault();
  if(authBusy)return;
@@ -508,18 +511,21 @@ async function emailAuth(e,mode){
   if(mode==="signup"){
    result=await auth.createUserWithEmailAndPassword(email,password);
    const name=String(f.get("name")||"").trim(),phone=String(f.get("phone")||"").trim();
+   try{
    await result.user.updateProfile({displayName:name});
+   E("accountLabel").textContent=name;
    await db.collection("customers").doc(result.user.uid).set({
     name,email,phone,photoURL:result.user.photoURL||"",
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
    },{merge:true});
+   }catch(x){console.warn("profile save",x)}
   }else{
    result=await auth.signInWithEmailAndPassword(email,password);
    await ensureCustomer(result.user);
   }
   closeModal();
   if(pendingCheckout){pendingCheckout=false;checkout()}
-  else showProfile();
+  else welcome(String(f.get("name")||result.user.displayName||""));
  }catch(err){console.error(err);showAuth(mode,authError(err))}
  finally{authBusy=false}
 }
@@ -712,6 +718,7 @@ async function savePhoneCustomer(e){
 /* لا نكتب ملف عميل فارغاً عند كل تسجيل دخول */
 async function ensureCustomer(user){
  if(!user)return;
+ try{
  const ref=db.collection("customers").doc(user.uid);
  const snap=await ref.get();
  const old=snap.exists?snap.data():{};
@@ -728,6 +735,7 @@ async function ensureCustomer(user){
  await ref.set(data,{merge:true});
  customerCache={...old,...data};
  localStorage.setItem("ss_customer",JSON.stringify(customerCache));
+ }catch(e){console.warn("ensureCustomer",e)}
 }
 let authBusy=false;
 const SILENT_AUTH_ERRORS=["auth/cancelled-popup-request","auth/popup-closed-by-user"];
@@ -735,8 +743,7 @@ function setAuthButtons(disabled){
  document.querySelectorAll(".authbtn").forEach(b=>b.disabled=disabled);
 }
 async function googleLogin(){
- if(authBusy)return;
- authBusy=true;setAuthButtons(true);
+ if(/FBAN|FBAV|Instagram/i.test(navigator.userAgent)){showAuth("choice","دخول Google مش بيشتغل من داخل فيسبوك أو إنستجرام. افتح المتجر في Chrome أو Safari.");return}
  try{
   const provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
@@ -744,17 +751,14 @@ async function googleLogin(){
   await ensureCustomer(r.user);
   closeModal();
   if(pendingCheckout){pendingCheckout=false;checkout()}
-  else showProfile();
+  else welcome(r.user.displayName);
  }catch(e){
-  if(SILENT_AUTH_ERRORS.includes(e.code)){authBusy=false;setAuthButtons(false);return}
+  if(SILENT_AUTH_ERRORS.includes(e.code))return
   console.error(e);
   if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(e.code)){
    try{const p2=new firebase.auth.GoogleAuthProvider();p2.setCustomParameters({prompt:"select_account"});await auth.signInWithRedirect(p2);return}catch(e2){console.error(e2);showAuth("choice",authError(e2));return}
   }
   showAuth("choice",authError(e));
- }finally{
-  authBusy=false;
-  setAuthButtons(false);
  }
 }
 auth.getRedirectResult().then(async r=>{if(r&&r.user){await ensureCustomer(r.user);if(pendingCheckout){pendingCheckout=false;checkout()}}}).catch(e=>console.warn("redirect result",e));
@@ -819,6 +823,12 @@ async function signOutUser(){
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
  authReady=true;
+ const last=localStorage.getItem("ss_uid");
+ if(last&&last!==(user&&user.uid)){
+  ["ss_customer","ss_recent"].forEach(k=>localStorage.removeItem(k));
+  cart=[];favs=[];customerCache={};save();render();
+ }
+ if(user)localStorage.setItem("ss_uid",user.uid);else localStorage.removeItem("ss_uid");
  E("accountLabel").textContent=user?(user.displayName||user.phoneNumber||"حسابي"):"حسابي";
  if(user){
   try{
