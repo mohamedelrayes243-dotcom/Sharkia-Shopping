@@ -1,0 +1,37 @@
+name: Create Sharkia Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-key:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate signing key
+        run: |
+          keytool -genkeypair \
+            -v \
+            -keystore sharkia-release.jks \
+            -alias sharkiarelease \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=Sharkia Shopping, OU=App, O=Sharkia, L=Egypt, ST=Egypt, C=EG"
+        env:
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+
+      - name: Encode signing key
+        run: base64 -w 0 sharkia-release.jks > sharkia-release.txt
+
+      - name: Upload signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sharkia-Signing-Key
+          path: sharkia-release.txt
