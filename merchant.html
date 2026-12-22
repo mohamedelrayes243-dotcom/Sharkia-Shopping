@@ -37,8 +37,8 @@ auth.onAuthStateChanged(async user=>{
   const m=await db.collection("merchants").doc(user.uid).get();
   if(!m.exists){await auth.signOut();return}
   me=user.uid;myName=m.data().name;$("hello").textContent="أهلاً "+myName;$("main").hidden=false;
-  subs.push(db.collection("categories").onSnapshot(s=>{cats={};s.forEach(d=>{if(d.data().active)cats[d.id]=d.data().name});options("cat",cats,"اختر القسم")},fail));
-  subs.push(db.collection("products").onSnapshot(s=>{products={};s.forEach(d=>products[d.id]=d.data().name);options("product",products,"اختر المنتج");options("offerProduct",products,"اختر المنتج")},fail));
+  subs.push(db.collection("categories").where("active","==",true).onSnapshot(s=>{cats={};s.forEach(d=>{if(d.data().active)cats[d.id]=d.data().name});options("cat",cats,"اختر القسم")},fail));
+  subs.push(db.collection("products").where("active","==",true).onSnapshot(s=>{products={};s.forEach(d=>products[d.id]=d.data().name);options("product",products,"اختر المنتج");options("offerProduct",products,"اختر المنتج")},fail));
   subs.push(db.collection("requests").where("merchantUid","==",me).onSnapshot(s=>{$("mine").innerHTML=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(r=>`<div class="item">${AR[r.type]}: ${safe(r.productName)} <strong>${AR[r.status]}</strong></div>`).join("")||"لا توجد طلبات"},fail));
  }catch(e){fail(e)}
 });
