@@ -343,7 +343,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </div>
 </div>
 
-<footer>Sharkia Shopping © 2026 · نسخة 4</footer>
+<footer>Sharkia Shopping © 2026 · نسخة 6</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -437,7 +437,7 @@ function showPage(page){
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 /* تسجيل الدخول */
-if(new URLSearchParams(location.search).get("role")==="merchant"){$("loginTitle").textContent="🛍️ دخول التاجر";$("email").placeholder="اسم مستخدم التاجر";$("loginForm").querySelector("button").textContent="دخول التاجر"}
+if(new URLSearchParams(location.search).get("role")==="merchant"){$("loginTitle").textContent="🛍️ دخول التاجر";if($("loginTitle").nextElementSibling)$("loginTitle").nextElementSibling.textContent="سجل الدخول بحساب التاجر.";$("email").placeholder="اسم مستخدم التاجر";$("loginForm").querySelector("button").textContent="دخول التاجر"}
 const toEmail=u=>u.includes("@")?u:u.toLowerCase()+"@merchants.sharkia-shopping.app";
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.target.querySelector("button");if(btn.disabled)return;if(window.Notification&&Notification.permission==="default")Notification.requestPermission();btn.disabled=true;
@@ -448,7 +448,13 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 auth.onAuthStateChanged(async user=>{
  if(!user){$("loginSection").style.display="block";$("app").style.display="none";$("logoutBtn").classList.add("hidden");return}
- if(user.uid!==ADMIN_UID){const m=await db.collection("merchants").doc(user.uid).get().catch(()=>null);if(m&&m.exists&&m.data().username){location.href="merchant.html";return}await auth.signOut();msg("loginMessage","هذا الحساب ليس لديه صلاحية الإدارة","error");return}
+ if(user.uid!==ADMIN_UID){
+  let why;
+  try{const m=await db.collection("merchants").doc(user.uid).get();
+   if(m.exists&&m.data().username){location.href="merchant.html";return}
+   why="الحساب موجود لكن مش مسجل كتاجر. خلّي المدير يعمل حساب تاجر بيوزر جديد";
+  }catch(e){why=e.code==="permission-denied"?"قواعد Firebase مانعة قراءة حساب التاجر. لازم المدير يضيف قواعد التجار وينشرها":"تعذر التحقق من الحساب: "+e.message}
+  await auth.signOut();msg("loginMessage",why,"error");return}
  $("loginSection").style.display="none";$("app").style.display="block";$("logoutBtn").classList.remove("hidden");
  watchRequests();await loadCategories();await loadDashboard();await loadProducts();await loadCoupons();
 });
@@ -877,21 +883,25 @@ function loadRequests(){
  pending.forEach(doc=>{
   const r=doc.data(),d=r.data||{},row=document.createElement("div");row.className="item";
   const info=r.type==="add"?`السعر: ${money(d.price)} | الكمية: ${safe(d.stock)} | القسم: ${safe(d.categoryName)}<br>${safe(d.description)}<br>${safe(d.image)}`:r.type==="discount"?`الخصم: ${safe(discountText(d.discountType,d.discountValue))}`:"";
-  row.innerHTML=`<div class="item-info"><strong>${safe(TYPES[r.type])}: ${safe(r.productName)}</strong><p>التاجر: ${safe(r.merchantName)}</p><p>${info}</p></div><div class="actions"><button class="primary small">موافقة</button><button class="danger small">رفض</button></div>`;
+  row.innerHTML=`<div class="item-info"><strong>${safe(TYPES[r.type])}: ${safe(r.productName)}</strong><p>التاجر: ${safe(r.merchantName)}</p><p>${info}</p>${String(d.imageData||"").startsWith("data:image/jpeg;base64,")?`<img src="${safe(d.imageData)}" style="max-width:140px;border-radius:8px">`:""}</div><div class="actions"><button class="primary small">موافقة</button><button class="danger small">رفض</button></div>`;
   row.querySelector(".primary").onclick=()=>decide(doc.ref,true);
   row.querySelector(".danger").onclick=()=>decide(doc.ref,false);
   t.appendChild(row);
  });
 }
 async function decide(ref,ok){
- try{await db.runTransaction(async tx=>{
+ try{
+  let uploaded="";
+  if(ok){const q=(await ref.get()).data(),img=q&&q.status==="pending"&&q.type==="add"&&q.data&&q.data.imageData;
+   if(img&&String(img).startsWith("data:image/jpeg;base64,")){const blob=await (await fetch(img)).blob();uploaded=await uploadProductImage(new File([blob],"product.jpg",{type:"image/jpeg"}))}}
+  await db.runTransaction(async tx=>{
   const r=(await tx.get(ref)).data();if(!r||r.status!=="pending")return;
   if(ok){const d=r.data||{},products=db.collection("products");
-   if(r.type==="add")tx.set(products.doc(),{name:String(d.name),price:Number(d.price),stock:Number(d.stock),categoryId:d.categoryId,categoryName:d.categoryName,description:String(d.description||""),image:String(d.image||""),imageUrl:String(d.image||""),images:[],soldCount:0,rating:0,active:true,showOnHome:false,discountActive:false,createdAt:SV(),updatedAt:SV()});
+   if(r.type==="add")tx.set(products.doc(),{name:String(d.name),price:Number(d.price),stock:Number(d.stock),categoryId:d.categoryId,categoryName:d.categoryName,description:String(d.description||""),image:uploaded||String(d.image||""),imageUrl:uploaded||String(d.image||""),images:[],soldCount:0,rating:0,active:true,showOnHome:false,discountActive:false,createdAt:SV(),updatedAt:SV()});
    if(r.type==="delete")tx.delete(products.doc(r.productId));
    if(r.type==="discount"){const v=Number(d.discountValue);if(!(v>0&&v<=100))throw new Error("نسبة خصم غير صالحة");tx.update(products.doc(r.productId),{discountActive:true,discountType:"percentage",discountValue:v,discountStartAt:null,discountEndAt:null,updatedAt:SV()})}
   }
-  tx.update(ref,{status:ok?"approved":"rejected",decidedAt:SV()});
+  tx.update(ref,{status:ok?"approved":"rejected",decidedAt:SV(),"data.imageData":""});
  });logOp(ok?"request-approve":"request-reject",ref.id)}
  catch(err){alert("تعذر تنفيذ القرار: "+err.message)}
 }
