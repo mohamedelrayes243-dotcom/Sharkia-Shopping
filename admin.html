@@ -343,7 +343,7 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </div>
 </div>
 
-<footer>Sharkia Shopping © 2026</footer>
+<footer>Sharkia Shopping © 2026 · نسخة 3</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -366,7 +366,7 @@ const auth=staffApp.auth();
 const db=staffApp.firestore();
 const ADMIN_UID="yhYwjrlNYQWkO4nFvbBmhHS0E1u1";
 const $=id=>document.getElementById(id);
-const SV=()=>firebase.firestore.FieldValue.serverTimestamp();
+const SV=()=>new Date();
 const PAGES=["home","products","categories","inventory","discounts","coupons","orders","customers","messages","notifications","merchants","requests","reports","settings"];
 const STATUSES=["جديد","تم التأكيد","قيد التجهيز","خرج للتوصيل","تم التسليم","ملغي","مسترجع"];
 const LEGACY={pending:"جديد",confirmed:"تم التأكيد",preparing:"قيد التجهيز",shipped:"خرج للتوصيل","تم الشحن":"خرج للتوصيل",delivered:"تم التسليم","مكتمل":"تم التسليم",cancelled:"ملغي"};
